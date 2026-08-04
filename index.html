@@ -80,17 +80,17 @@
             <div class="section-title"><i class="fa-solid fa-music"></i> Music</div>
             <div class="options-grid">
                 <label class="option-item">
-                    <input type="radio" name="formatOpt" value="mp3_128" checked>
+                    <input type="radio" name="formatOpt" value="mp3" checked>
                     <div class="option-info">
-                        <span class="option-quality">128K <small>(MP3)</small></span>
-                        <span class="option-format">Audio Sahihi</span>
+                        <span class="option-quality">MP3 Audio</span>
+                        <span class="option-format">Muziki Mwenyewe</span>
                     </div>
                 </label>
                 <label class="option-item">
-                    <input type="radio" name="formatOpt" value="mp3_320">
+                    <input type="radio" name="formatOpt" value="m4a">
                     <div class="option-info">
-                        <span class="option-quality">320K <small>(MP3)</small></span>
-                        <span class="option-format">HQ Sound</span>
+                        <span class="option-quality">M4A Audio</span>
+                        <span class="option-format">High Quality</span>
                     </div>
                 </label>
             </div>
@@ -122,7 +122,7 @@
             </div>
 
             <button class="download-action-btn" onclick="startDownload()">
-                <i class="fa-solid fa-download"></i> DOWNLOAD
+                <i class="fa-solid fa-download"></i> DOWNLOAD NOW
             </button>
         </div>
     </div>
@@ -205,13 +205,18 @@
         function startDownload() {
             if (!currentVideoId) return;
             const selectedOpt = document.querySelector('input[name="formatOpt"]:checked').value;
+            const youtubeUrl = `https://www.youtube.com/watch?v=${currentVideoId}`;
             
-            // Redirects to downloader server with target quality
-            let targetUrl = `https://ssyoutube.com/watch?v=${currentVideoId}`;
-            if (selectedOpt.includes('mp3')) {
-                targetUrl = `https://cobalt.tools`;
+            let downloadLink = '';
+
+            // Kutumia direct downloaders badala ya ssyoutube
+            if (selectedOpt === 'mp3' || selectedOpt === 'm4a') {
+                downloadLink = `https://loader.to/api/card/?url=${encodeURIComponent(youtubeUrl)}&f=${selectedOpt}`;
+            } else {
+                downloadLink = `https://loader.to/api/card/?url=${encodeURIComponent(youtubeUrl)}&f=${selectedOpt}`;
             }
-            window.open(targetUrl, '_blank');
+
+            window.open(downloadLink, '_blank');
             document.getElementById('downloadModal').style.display = 'none';
         }
 
@@ -219,7 +224,6 @@
             let card = document.createElement('div');
             card.className = 'video-card';
             
-            // Clean title for JavaScript safety
             let safeTitle = title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
             
             card.innerHTML = `
