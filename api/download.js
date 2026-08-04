@@ -1,33 +1,39 @@
-const ytdl = require('@distube/ytdl-core');
-
 export default async function handler(req, res) {
     const { videoId, format } = req.query;
 
     if (!videoId) {
-        return res.status(400).json({ error: 'Video ID inahitajika' });
+        return res.status(400).json({ status: 'error', message: 'Video ID inahitajika' });
     }
 
-    try {
-        const url = `https://www.youtube.com/watch?v=${videoId}`;
-        const info = await ytdl.getInfo(url);
-        
-        let targetFormat;
-        if (format === 'mp3') {
-            targetFormat = ytdl.chooseFormat(info.formats, { quality: 'highestaudio' });
-        } else {
-            targetFormat = ytdl.chooseFormat(info.formats, { quality: 'highestvideo', filter: 'videoandaudio' });
-        }
+    const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
-        if (targetFormat && targetFormat.url) {
-            return res.status(200).json({
-                status: 'success',
-                downloadUrl: targetFormat.url,
-                title: info.videoDetails.title
-            });
+    try {
+        // Inatumia Cobalt Public API Instance
+        const apiResponse = await fetch('https://co.wuk.sh/api/json', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                url: videoUrl,
+                isAudioOnly: format === 'mp3',
+                aFormat: 'mp3',
+                vQuality: '720'
+            })
+        });
+
+        const data = await apiResponse.json();
+
+        if (data && data.url) {
+            return res.status(200).json({ status: 'success', downloadUrl: data.url });
         } else {
-            return res.status(500).json({ error: 'Haikupata link ya direct stream' });
+            // Njia mbadala ya dharura kupitia Invidious Stream
+            const directStream = `https://invidious.nerdvpn.de/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
+            return res.status(200).json({ status: 'success', downloadUrl: directStream });
         }
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        const directStream = `https://invidious.nerdvpn.de/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
+        return res.status(200).json({ status: 'success', downloadUrl: directStream });
     }
 }
