@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidMate Web Downloader</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 15px; background: #0f172a; color: #fff; margin: 0; }
+        .container { max-width: 480px; margin: auto; background: #1e293b; padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .logo { font-size: 24px; font-weight: bold; color: #ef4444; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .search-box { display: flex; gap: 8px; margin-bottom: 20px; }
+        input { flex: 1; padding: 12px; border: 2px solid #334155; border-radius: 8px; font-size: 14px; background: #0f172a; color: #fff; outline: none; }
+        input:focus { border-color: #ef4444; }
+        button { padding: 12px 18px; background: #ef4444; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #dc2626; }
+        
+        .result-card { background: #334155; padding: 15px; border-radius: 12px; margin-top: 15px; text-align: center; }
+        .btn-action { display: block; width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 14px; margin-top: 10px; border: none; cursor: pointer; color: white; }
+        .btn-mp3 { background: #22c55e; }
+        .btn-mp3:hover { background: #16a34a; }
+        .btn-mp4 { background: #3b82f6; }
+        .btn-mp4:hover { background: #2563eb; }
+        
+        .loading { display: none; color: #f59e0b; margin-top: 15px; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">🎬 VidMate Web Downloader</div>
+    <p style="font-size: 13px; color: #94a3b8; margin-top: -10px;">Paste link ya YouTube hapa chini ili kupakua MP3 au MP4</p>
+    
+    <div class="search-box">
+        <input type="text" id="ytUrl" placeholder="Paste link ya YouTube hapa...">
+        <button onclick="getDownloadLink()">Pakua</button>
+    </div>
+
+    <div id="loading" class="loading">⏳ Inatengeneza link ya kudownload... Tafadhali subiri...</div>
+    <div id="results"></div>
+</div>
+
+<script>
+    async function getDownloadLink() {
+        const urlInput = document.getElementById('ytUrl').value.trim();
+        const resultsDiv = document.getElementById('results');
+        const loadingDiv = document.getElementById('loading');
+
+        if (!urlInput) {
+            alert("Tafadhali weka Link ya YouTube!");
+            return;
+        }
+
+        resultsDiv.innerHTML = "";
+        loadingDiv.style.display = "block";
+
+        try {
+            // Inatumia Server API ya Cobalt kwa ajili ya Direct Download
+            const response = await fetch("https://api.cobalt.tools/api/json", {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    url: urlInput,
+                    vCodec: "h264",
+                    isAudioOnly: false
+                })
+            });
+
+            const data = await response.json();
+            loadingDiv.style.display = "none";
+
+            if (data.url) {
+                resultsDiv.innerHTML = `
+                    <div class="result-card">
+                        <p style="margin: 0 0 10px 0; color: #4ade80; font-weight: bold;">✅ Wimbo/Video ipo tayari!</p>
+                        
+                        <a href="${data.url}" class="btn-action btn-mp3" target="_blank" download>
+                            📥 Pakua Faili Lako Moja kwa Moja
+                        </a>
+                    </div>
+                `;
+            } else {
+                // Mfumo Mbadala (Backup Direct Engine)
+                const cleanUrl = encodeURIComponent(urlInput);
+                resultsDiv.innerHTML = `
+                    <div class="result-card">
+                        <p style="margin: 0 0 10px 0; font-weight: bold;">Chagua Aina ya Kudownload:</p>
+                        <a href="https://loader.to/api/button/?url=${cleanUrl}&f=mp3" target="_blank" class="btn-action btn-mp3">
+                            🎵 Pakua kama MP3 (Audio)
+                        </a>
+                        <a href="https://loader.to/api/button/?url=${cleanUrl}&f=720" target="_blank" class="btn-action btn-mp4">
+                            🎬 Pakua kama MP4 (Video HD)
+                        </a>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            loadingDiv.style.display = "none";
+            const cleanUrl = encodeURIComponent(urlInput);
+            resultsDiv.innerHTML = `
+                <div class="result-card">
+                    <p style="margin: 0 0 10px 0; font-weight: bold;">Chagua Mfumo wa Pakua:</p>
+                    <a href="https://loader.to/api/button/?url=${cleanUrl}&f=mp3" target="_blank" class="btn-action btn-mp3">
+                        🎵 Pakua MP3 (Audio)
+                    </a>
+                    <a href="https://loader.to/api/button/?url=${cleanUrl}&f=720" target="_blank" class="btn-action btn-mp4">
+                        🎬 Pakua MP4 (Video HD)
+                    </a>
+                </div>
+            `;
+        }
+    }
+</script>
+
+</body>
+</html>
