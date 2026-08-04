@@ -10,7 +10,6 @@ module.exports = async (req, res) => {
     }
 
     try {
-        // Kutafuta matokeo mengi (page search)
         const r = await yts(query);
         
         // Chukua video hadi 120
@@ -19,12 +18,12 @@ module.exports = async (req, res) => {
             title: v.title,
             author: v.author.name,
             timestamp: v.timestamp,
-            ago: v.ago, // inasema lini ilipakiwa (mf. 2 hours ago, 1 day ago)
+            ago: v.ago,
             views: v.views,
             url: v.url
         }));
 
-        // Kupanga zilizotoka hivi karibuni zianzie juu (Newest First)
+        // Kupanga mpya zaidi zianze juu
         videos.sort((a, b) => {
             const getDays = (agoStr) => {
                 if (!agoStr) return 99999;
