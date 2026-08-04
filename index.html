@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Andrea Player</title>
+    <link rel="manifest" href="./manifest.json">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -37,7 +38,7 @@
         .modal-title { font-size: 13px; font-weight: bold; line-height: 1.2; color: #f8fafc; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
         .dl-buttons-container { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
-        .opt-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; text-align: center;}
+        .opt-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .opt-mp3 { background: #22c55e; color: #fff; }
         .opt-mp4 { background: #38bdf8; color: #0f172a; }
 
@@ -73,15 +74,15 @@
             <p style="font-size: 13px; font-weight: bold; color: #94a3b8; text-align: center;">Chagua Format ya Kupakua:</p>
             
             <div class="dl-buttons-container">
-                <a id="btnMp3" href="#" target="_blank" class="opt-btn opt-mp3">
+                <button class="opt-btn opt-mp3" onclick="startDownload('mp3')">
                     <i class="fa-solid fa-music"></i> Pakua MP3 (Audio)
-                </a>
-                <a id="btnMp4" href="#" target="_blank" class="opt-btn opt-mp4">
+                </button>
+                <button class="opt-btn opt-mp4" onclick="startDownload('mp4')">
                     <i class="fa-solid fa-video"></i> Pakua MP4 (Video)
-                </a>
+                </button>
             </div>
 
-            <div id="statusMsg" class="status-msg" style="color: #22c55e; margin-top: 12px; font-size: 12px;">Bonyeza kitufe hapo juu kitakupeleka moja kwa moja kwenye upakuaji!</div>
+            <div id="statusMsg" class="status-msg"></div>
         </div>
     </div>
 
@@ -106,15 +107,15 @@
 
             if (customQuery) document.getElementById('searchInput').value = customQuery;
 
-            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inatafuta video zaidi za "${query}"...</p>`;
+            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inatafuta video za "${query}"...</p>`;
 
             try {
-                let backupRes = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&filter=videos`);
-                let backupData = await backupRes.json();
+                let res = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&filter=videos`);
+                let data = await res.json();
 
-                if (backupData && backupData.items && backupData.items.length > 0) {
-                    container.innerHTML = `<p style="color: #22c55e; padding: 5px 10px; font-size: 13px; font-weight: bold;">Matokeo ya: ${query} (${backupData.items.length} Video)</p>`;
-                    backupData.items.forEach(item => {
+                if (data && data.items && data.items.length > 0) {
+                    container.innerHTML = `<p style="color: #22c55e; padding: 5px 10px; font-size: 13px; font-weight: bold;">Matokeo ya: ${query} (${data.items.length} Video)</p>`;
+                    data.items.forEach(item => {
                         let videoId = item.url ? item.url.split('v=')[1] : (item.videoId || '');
                         if (videoId) {
                             renderVideoCard(videoId, item.title, item.uploaderName || 'Unknown', item.uploadedDate || '');
@@ -140,17 +141,56 @@
             currentVideoId = videoId;
             document.getElementById('mTitle').innerText = title;
             document.getElementById('mThumb').src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-            
-            // Tunabadilisha vifungo viwe Link halisi za moja kwa moja zinazofunguka kwenye tab mpya bila kuzuiwa na app
-            document.getElementById('btnMp3').href = `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${videoId}&f=mp3`;
-            document.getElementById('btnMp4').href = `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${videoId}&f=mp4`;
-
+            document.getElementById('statusMsg').innerText = '';
             document.getElementById('downloadModal').style.display = 'flex';
         }
 
         function closeModal(e) {
             if (e.target.id === 'downloadModal') {
                 document.getElementById('downloadModal').style.display = 'none';
+            }
+        }
+
+        async function startDownload(format) {
+            const status = document.getElementById('statusMsg');
+            status.style.color = '#38bdf8';
+            status.innerText = 'Inatafuta faili, tafadhali subiri...';
+
+            try {
+                let response = await fetch('https://co.wuk.sh/api/json', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        url: `https://www.youtube.com/watch?v=${currentVideoId}`,
+                        isAudioOnly: format === 'mp3',
+                        aFormat: 'mp3'
+                    })
+                });
+
+                let result = await response.json();
+                let dlLink = result.url || (result.picker && result.picker[0] ? result.picker[0].url : null);
+
+                if (dlLink) {
+                    status.style.color = '#22c55e';
+                    status.innerText = 'Upakuaji umeanza kwenye simu yako!';
+                    
+                    const a = document.createElement('a');
+                    a.href = dlLink;
+                    a.download = `Andrea_${currentVideoId}.${format}`;
+                    a.target = '_blank';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } else {
+                    status.style.color = '#ef4444';
+                    status.innerText = 'Imeshindwa kupata link ya moja kwa moja. Jaribu tena.';
+                }
+            } catch (err) {
+                status.style.color = '#ef4444';
+                status.innerText = 'Kuna tatizo la mtandao limetokea.';
             }
         }
 
