@@ -11,8 +11,6 @@ module.exports = async (req, res) => {
 
     try {
         const r = await yts(query);
-        
-        // Chukua video hadi 120
         let videos = r.videos.slice(0, 120).map(v => ({
             id: v.videoId,
             title: v.title,
@@ -20,10 +18,10 @@ module.exports = async (req, res) => {
             timestamp: v.timestamp,
             ago: v.ago,
             views: v.views,
-            url: v.url
+            url: v.url,
+            image: v.thumbnail
         }));
 
-        // Kupanga mpya zaidi zianze juu
         videos.sort((a, b) => {
             const getDays = (agoStr) => {
                 if (!agoStr) return 99999;
