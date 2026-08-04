@@ -6,16 +6,18 @@ export default async function handler(req, res) {
     }
 
     try {
-        // Njia ya 1: Inavuta direct stream kupitia Cobalt API
+        // Inatumia Cobalt API rasmi bila Invidious/yewtu proxies
         const response = await fetch('https://api.cobalt.tools/api/json', {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'User-Agent': 'Mozilla/5.0'
             },
             body: JSON.stringify({
                 url: `https://www.youtube.com/watch?v=${videoId}`,
-                isAudioOnly: format === 'mp3'
+                isAudioOnly: format === 'mp3',
+                aFormat: 'mp3'
             })
         });
 
@@ -23,14 +25,13 @@ export default async function handler(req, res) {
 
         if (data && data.url) {
             return res.status(200).json({ status: 'success', downloadUrl: data.url });
+        } else if (data && data.picker) {
+            // Kama video ina vigezo vingi
+            return res.status(200).json({ status: 'success', downloadUrl: data.picker[0].url });
         } else {
-            // Njia ya 2 (Backup): Direct CDN Stream bila redirection
-            const fallbackUrl = `https://yewtu.be/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
-            return res.status(200).json({ status: 'success', downloadUrl: fallbackUrl });
+            return res.status(500).json({ status: 'error', message: 'Haikupata link ya kupakulia' });
         }
     } catch (error) {
-        // Backup ya mwisho pindi server zikiwa busy
-        const fallbackUrl = `https://yewtu.be/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
-        return res.status(200).json({ status: 'success', downloadUrl: fallbackUrl });
+        return res.status(500).json({ status: 'error', message: error.message });
     }
 }
