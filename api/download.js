@@ -5,35 +5,32 @@ export default async function handler(req, res) {
         return res.status(400).json({ status: 'error', message: 'Video ID inahitajika' });
     }
 
-    const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
-
     try {
-        // Inatumia Cobalt Public API Instance
-        const apiResponse = await fetch('https://co.wuk.sh/api/json', {
+        // Njia ya 1: Inavuta direct stream kupitia Cobalt API
+        const response = await fetch('https://api.cobalt.tools/api/json', {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                url: videoUrl,
-                isAudioOnly: format === 'mp3',
-                aFormat: 'mp3',
-                vQuality: '720'
+                url: `https://www.youtube.com/watch?v=${videoId}`,
+                isAudioOnly: format === 'mp3'
             })
         });
 
-        const data = await apiResponse.json();
+        const data = await response.json();
 
         if (data && data.url) {
             return res.status(200).json({ status: 'success', downloadUrl: data.url });
         } else {
-            // Njia mbadala ya dharura kupitia Invidious Stream
-            const directStream = `https://invidious.nerdvpn.de/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
-            return res.status(200).json({ status: 'success', downloadUrl: directStream });
+            // Njia ya 2 (Backup): Direct CDN Stream bila redirection
+            const fallbackUrl = `https://yewtu.be/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
+            return res.status(200).json({ status: 'success', downloadUrl: fallbackUrl });
         }
     } catch (error) {
-        const directStream = `https://invidious.nerdvpn.de/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
-        return res.status(200).json({ status: 'success', downloadUrl: directStream });
+        // Backup ya mwisho pindi server zikiwa busy
+        const fallbackUrl = `https://yewtu.be/latest_version?id=${videoId}&itag=${format === 'mp3' ? '140' : '18'}`;
+        return res.status(200).json({ status: 'success', downloadUrl: fallbackUrl });
     }
 }
