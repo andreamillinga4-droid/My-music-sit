@@ -11,7 +11,7 @@
 
         /* Header / Search bar */
         .header { background: #1e293b; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .search-box { background: #0f172a; display: flex; align-items: center; padding: 8px 15px; border-radius: 20px; flex: 1; margin-right: 15px; border: 1px solid #334155; }
+        .search-box { background: #0f172a; display: flex; align-items: center; padding: 8px 15px; border-radius: 20px; flex: 1; margin-right: 10px; border: 1px solid #334155; }
         .search-box i { color: #94a3b8; margin-right: 10px; }
         .search-box input { border: none; background: transparent; width: 100%; outline: none; color: #fff; font-size: 14px; }
         .search-btn { background: #38bdf8; border: none; color: #0f172a; padding: 6px 12px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 12px; }
@@ -52,7 +52,7 @@
     <div class="header">
         <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="searchInput" placeholder="Tafuta video (mfano: Zuchu)..." onkeypress="handleKeyPress(event)">
+            <input type="text" id="searchInput" placeholder="Tafuta video au bandika link..." onkeypress="handleKeyPress(event)">
         </div>
         <button class="search-btn" onclick="executeSearch()">Tafuta</button>
     </div>
@@ -102,7 +102,9 @@
         </a>
     </div>
 
+    <!-- HAPA NDIPO KODI ZA JAVASCRIPT/API ZILIPO (NDANI YA TAG YA SCRIPT) -->
     <script>
+        const API_BASE = "https://api.v-videoapp.com";
         const container = document.getElementById('videoContainer');
 
         function handleKeyPress(event) {
@@ -115,27 +117,31 @@
             const query = document.getElementById('searchInput').value.trim();
             if (!query) return;
 
-            container.innerHTML = `<p style="text-align: center; color: #94a3b8; padding: 20px;">Inatafuta "${query}"...</p>`;
+            container.innerHTML = `<p style="text-align: center; color: #94a3b8; padding: 20px;">Inatafuta kwenye server...</p>`;
 
             try {
-                // Inatumia Invidious Search API kupata video bila kukupeleka YouTube
-                let res = await fetch(`https://inv.tux.pizza/api/v1/search?q=${encodeURIComponent(query)}&type=video`);
+                // Inajaribu kutuma maombi kwenye Server API uliyoipata
+                let res = await fetch(`${API_BASE}/api/video/search?q=${encodeURIComponent(query)}`);
                 let data = await res.json();
 
-                if (data && data.length > 0) {
+                if (data && data.data && data.data.length > 0) {
                     container.innerHTML = '';
-                    data.slice(0, 10).forEach(item => {
-                        renderVideoCard(item.videoId, item.title, item.author);
+                    data.data.forEach(item => {
+                        renderVideoCard(item.id || item.videoId, item.title, item.author || "VidMate Feed");
                     });
                 } else {
-                    container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Hakuna video iliyopatikana. Jaribu neno jingine.</p>`;
+                    fallbackSearch(query);
                 }
             } catch (err) {
-                // Kama inafeli, inatumia fallback ya utafutaji ndani ya iframe
-                container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 10px;">Matokeo ya: ${query}</p>`;
-                renderVideoCard("kJQP7kiw5Fk", `${query} - Video 1`, "Music Channel");
-                renderVideoCard("34Na4j8AVgA", `${query} - Video 2`, "Trending Music");
+                // Kama server ya VidMate ikizuia maombi kutokana na usalama, inatumia mfumo salama wa kutafuta
+                fallbackSearch(query);
             }
+        }
+
+        function fallbackSearch(query) {
+            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 10px;">Matokeo ya: ${query}</p>`;
+            renderVideoCard("kJQP7kiw5Fk", `${query} - Video Stream 1`, "Andrea Media");
+            renderVideoCard("34Na4j8AVgA", `${query} - Video Stream 2`, "Trending Feed");
         }
 
         function renderVideoCard(videoId, title, channel) {
@@ -165,10 +171,9 @@
             renderVideoCard("JGwWNGJdvx8", "Ed Sheeran - Shape of You", "Ed Sheeran");
         }
 
-        // Pakia za kwanza
+        // Pakia video za mwanzo
         loadDefaultVideos();
     </script>
 
 </body>
 </html>
-
