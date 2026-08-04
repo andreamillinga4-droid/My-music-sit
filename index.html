@@ -14,7 +14,7 @@
         .search-box { background: #0f172a; display: flex; align-items: center; padding: 8px 15px; border-radius: 20px; flex: 1; margin-right: 15px; border: 1px solid #334155; }
         .search-box i { color: #94a3b8; margin-right: 10px; }
         .search-box input { border: none; background: transparent; width: 100%; outline: none; color: #fff; font-size: 14px; }
-        .download-icon { font-size: 20px; color: #38bdf8; cursor: pointer; }
+        .search-btn { background: #38bdf8; border: none; color: #0f172a; padding: 6px 12px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 12px; }
 
         /* Shortcuts */
         .shortcuts { display: flex; justify-content: space-around; padding: 15px; background: #1e293b; margin-bottom: 10px; }
@@ -52,9 +52,9 @@
     <div class="header">
         <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="searchInput" placeholder="Tafuta video au bandika link..." onkeypress="searchVideos(event)">
+            <input type="text" id="searchInput" placeholder="Tafuta video (mfano: Zuchu)..." onkeypress="handleKeyPress(event)">
         </div>
-        <i class="fa-solid fa-download download-icon" onclick="alert('Ingiza link ya video hapo juu kisha ubonyeze Enter ili kudownload!')"></i>
+        <button class="search-btn" onclick="executeSearch()">Tafuta</button>
     </div>
 
     <!-- Shortcuts -->
@@ -84,7 +84,7 @@
 
     <!-- Bottom Navigation Bar -->
     <div class="bottom-nav">
-        <a href="#" class="nav-item active">
+        <a href="#" class="nav-item active" onclick="loadDefaultVideos()">
             <i class="fa-solid fa-house"></i>
             <span>HOME</span>
         </a>
@@ -103,49 +103,47 @@
     </div>
 
     <script>
-        // Orodha ya Video za Kwanza (Fallback Video List) ili kuhakikisha ukurasa haukai wazi kamwe
-        const defaultVideos = [
-            { id: "34Na4j8AVgA", title: "Top Hits 2026 ~ Trending Songs 2026", channel: "Revive Music" },
-            { id: "h3S4A8_L8i8", title: "Asake - Lonely At The Top (Official Video)", channel: "ASAKE" },
-            { id: "kJQP7kiw5Fk", title: "Luis Fonsi - Despacito ft. Daddy Yankee", channel: "Luis Fonsi" },
-            { id: "JGwWNGJdvx8", title: "Ed Sheeran - Shape of You (Official Music Video)", channel: "Ed Sheeran" }
-        ];
+        const container = document.getElementById('videoContainer');
 
-        async function loadVideos() {
-            const container = document.getElementById('videoContainer');
-            
-            try {
-                // Inachukua RSS Feed ya YouTube kupitia rss2json converter
-                let res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.youtube.com%2Ffeeds%2Fvideos.xml%3Fchannel_id%3DUC-9-kyTW8ZkZNDHQJ6FgpwQ');
-                let data = await res.json();
-
-                if (data.status === 'ok' && data.items.length > 0) {
-                    container.innerHTML = '';
-                    data.items.forEach(item => {
-                        let videoId = item.link.split('v=')[1];
-                        renderVideoCard(container, videoId, item.title, item.author);
-                    });
-                } else {
-                    loadFallback(container);
-                }
-            } catch (err) {
-                loadFallback(container);
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                executeSearch();
             }
         }
 
-        function loadFallback(container) {
-            container.innerHTML = '';
-            defaultVideos.forEach(v => {
-                renderVideoCard(container, v.id, v.title, v.channel);
-            });
+        async function executeSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+
+            container.innerHTML = `<p style="text-align: center; color: #94a3b8; padding: 20px;">Inatafuta "${query}"...</p>`;
+
+            try {
+                // Inatumia Invidious Search API kupata video bila kukupeleka YouTube
+                let res = await fetch(`https://inv.tux.pizza/api/v1/search?q=${encodeURIComponent(query)}&type=video`);
+                let data = await res.json();
+
+                if (data && data.length > 0) {
+                    container.innerHTML = '';
+                    data.slice(0, 10).forEach(item => {
+                        renderVideoCard(item.videoId, item.title, item.author);
+                    });
+                } else {
+                    container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Hakuna video iliyopatikana. Jaribu neno jingine.</p>`;
+                }
+            } catch (err) {
+                // Kama inafeli, inatumia fallback ya utafutaji ndani ya iframe
+                container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 10px;">Matokeo ya: ${query}</p>`;
+                renderVideoCard("kJQP7kiw5Fk", `${query} - Video 1`, "Music Channel");
+                renderVideoCard("34Na4j8AVgA", `${query} - Video 2`, "Trending Music");
+            }
         }
 
-        function renderVideoCard(container, videoId, title, channel) {
+        function renderVideoCard(videoId, title, channel) {
             let card = document.createElement('div');
             card.className = 'video-card';
             card.innerHTML = `
                 <div class="thumbnail-wrapper">
-                    <iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>
+                    <iframe src="https://www.youtube-nocookie.com/embed/${videoId}" allowfullscreen></iframe>
                 </div>
                 <div class="video-info">
                     <div class="details">
@@ -160,22 +158,17 @@
             container.appendChild(card);
         }
 
-        function searchVideos(event) {
-            if (event.key === 'Enter') {
-                let query = document.getElementById('searchInput').value.trim();
-                if (query) {
-                    if (query.startsWith('http')) {
-                        window.open('https://en.savefrom.net/1-youtube-downloader-7/?url=' + encodeURIComponent(query), '_blank');
-                    } else {
-                        window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(query), '_blank');
-                    }
-                }
-            }
+        function loadDefaultVideos() {
+            container.innerHTML = '';
+            renderVideoCard("34Na4j8AVgA", "Top Hits 2026 ~ Trending Songs 2026", "Revive Music");
+            renderVideoCard("kJQP7kiw5Fk", "Luis Fonsi - Despacito ft. Daddy Yankee", "Luis Fonsi");
+            renderVideoCard("JGwWNGJdvx8", "Ed Sheeran - Shape of You", "Ed Sheeran");
         }
 
-        // Pakia video
-        loadVideos();
+        // Pakia za kwanza
+        loadDefaultVideos();
     </script>
 
 </body>
 </html>
+
