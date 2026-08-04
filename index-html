@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakua Nyimbo MP3 - Music Downloader</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #f4f4f9; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input { width: 80%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .app-download { margin-top: 30px; padding: 15px; background: #007bff; color: white; border-radius: 8px; }
+        .app-download a { color: yellow; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎵 Pakua Nyimbo Unazozipenda</h2>
+    
+    <!-- Sehemu ya kutafuta wimbo -->
+    <input type="text" id="songName" placeholder="Andika jina la wimbo au msanii...">
+    <button onclick="searchMusic()">Tafuta</button>
+
+    <div id="results" style="margin-top: 20px;"></div>
+
+    <!-- Bango la Tangazo la App Yako -->
+    <div class="app-download">
+        <p>📱 Unataka usumbufu uishe? Pakua App yetu ya Android!</p>
+        <a href="app-release.apk" download>Pakua APK Hapa (Bure)</a>
+    </div>
+</div>
+
+<script>
+    async function searchMusic() {
+        const query = document.getElementById('songName').value;
+        const resultsDiv = document.getElementById('results');
+        if(!query) return alert("Tafadhali andika jina la wimbo!");
+
+        resultsDiv.innerHTML = "⏳ Inatafuta nyimbo...";
+
+        try {
+            // Weka URL ya Backend API yako kutoka Render
+            const response = await fetch('https://my-music-api.onrender.com/api/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            });
+            const result = await response.json();
+            
+            resultsDiv.innerHTML = "";
+            result.data.forEach(song => {
+                resultsDiv.innerHTML += `
+                    <div style="border-bottom: 1px solid #ddd; padding: 10px; text-align: left;">
+                        <p><strong>${song.title}</strong></p>
+                        <button onclick="downloadSong('${song.url}')">Pakua MP3</button>
+                    </div>
+                `;
+            });
+        } catch (error) {
+            resultsDiv.innerHTML = "❌ Imefeli kupata nyimbo. Jaribu tena.";
+        }
+    }
+
+    async function downloadSong(songUrl) {
+        alert("Inaandaa link ya download...");
+        // Hapa unaiita API yako kutoa direct download link ya MP3
+    }
+</script>
+
+</body>
+</html>
