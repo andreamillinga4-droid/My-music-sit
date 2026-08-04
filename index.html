@@ -86,13 +86,6 @@
                         <span class="option-format">Muziki Mwenyewe</span>
                     </div>
                 </label>
-                <label class="option-item">
-                    <input type="radio" name="formatOpt" value="m4a">
-                    <div class="option-info">
-                        <span class="option-quality">M4A Audio</span>
-                        <span class="option-format">High Quality</span>
-                    </div>
-                </label>
             </div>
 
             <!-- Video Section -->
@@ -110,13 +103,6 @@
                     <div class="option-info">
                         <span class="option-quality">720P HD <small>(MP4)</small></span>
                         <span class="option-format">Standard HD</span>
-                    </div>
-                </label>
-                <label class="option-item">
-                    <input type="radio" name="formatOpt" value="1080">
-                    <div class="option-info">
-                        <span class="option-quality">1080P HD <small>(MP4)</small></span>
-                        <span class="option-format">Full HD</span>
                     </div>
                 </label>
             </div>
@@ -205,15 +191,12 @@
         function startDownload() {
             if (!currentVideoId) return;
             const selectedOpt = document.querySelector('input[name="formatOpt"]:checked').value;
-            const youtubeUrl = `https://www.youtube.com/watch?v=${currentVideoId}`;
             
             let downloadLink = '';
-
-            // Kutumia direct downloaders badala ya ssyoutube
-            if (selectedOpt === 'mp3' || selectedOpt === 'm4a') {
-                downloadLink = `https://loader.to/api/card/?url=${encodeURIComponent(youtubeUrl)}&f=${selectedOpt}`;
+            if (selectedOpt === 'mp3') {
+                downloadLink = `https://y2mate.is/download?url=https://www.youtube.com/watch?v=${currentVideoId}`;
             } else {
-                downloadLink = `https://loader.to/api/card/?url=${encodeURIComponent(youtubeUrl)}&f=${selectedOpt}`;
+                downloadLink = `https://y2mate.is/download?url=https://www.youtube.com/watch?v=${currentVideoId}`;
             }
 
             window.open(downloadLink, '_blank');
