@@ -28,7 +28,7 @@
         
         .dl-trigger-btn { width: 100%; background: #ef4444; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
 
-        /* Modal Layout */
+        /* Bottom Sheet Modal */
         .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.75); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
         .modal-content { background: #1e293b; color: #fff; width: 100%; max-width: 500px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease-out; }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -37,12 +37,12 @@
         .modal-thumb { width: 100px; height: 60px; border-radius: 8px; object-fit: cover; }
         .modal-title { font-size: 13px; font-weight: bold; line-height: 1.2; color: #f8fafc; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-        .dl-options { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
-        .opt-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; text-align: center; }
+        .dl-buttons-container { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+        .opt-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .opt-mp3 { background: #22c55e; color: #fff; }
         .opt-mp4 { background: #38bdf8; color: #0f172a; }
 
-        .status-msg { margin-top: 15px; font-size: 13px; text-align: center; font-weight: bold; }
+        .status-msg { margin-top: 15px; font-size: 13px; text-align: center; font-weight: bold; color: #38bdf8; }
 
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 500; }
@@ -64,7 +64,7 @@
         <p style="text-align: center; color: #94a3b8; padding: 20px;">Tafuta wimbo au msanii hapo juu...</p>
     </div>
 
-    <!-- VidMate Modal bila iframe -->
+    <!-- Modal iliyochukua nafasi ya Iframe -->
     <div class="modal-overlay" id="downloadModal" onclick="closeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
@@ -72,13 +72,13 @@
                 <div id="mTitle" class="modal-title">...</div>
             </div>
 
-            <p style="font-size: 13px; font-weight: bold; color: #94a3b8; text-align: center;">Chagua Mfumo wa Kupakua:</p>
+            <p style="font-size: 13px; font-weight: bold; color: #94a3b8; text-align: center;">Chagua Format ya Kupakua:</p>
             
-            <div class="dl-options">
-                <button class="opt-btn opt-mp3" onclick="processDownload('audio')">
+            <div class="dl-buttons-container">
+                <button class="opt-btn opt-mp3" onclick="processDownload('mp3')">
                     <i class="fa-solid fa-music"></i> Pakua MP3 (Audio)
                 </button>
-                <button class="opt-btn opt-mp4" onclick="processDownload('video')">
+                <button class="opt-btn opt-mp4" onclick="processDownload('mp4')">
                     <i class="fa-solid fa-video"></i> Pakua MP4 (Video)
                 </button>
             </div>
@@ -88,27 +88,15 @@
     </div>
 
     <div class="bottom-nav">
-        <a href="#" class="nav-item active">
-            <i class="fa-solid fa-house"></i>
-            <span>HOME</span>
-        </a>
-        <a href="#" class="nav-item">
-            <i class="fa-solid fa-circle-play"></i>
-            <span>SHORTS</span>
-        </a>
-        <a href="#" class="nav-item" onclick="alert('Hakuna mafaili yaliyopakuliwa.')">
-            <i class="fa-solid fa-folder-arrow-down"></i>
-            <span>MY FILES</span>
-        </a>
-        <a href="#" class="nav-item" onclick="alert('Andrea Player v1.0')">
-            <i class="fa-regular fa-user"></i>
-            <span>ME</span>
-        </a>
+        <a href="#" class="nav-item active"><i class="fa-solid fa-house"></i><span>HOME</span></a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-circle-play"></i><span>SHORTS</span></a>
+        <a href="#" class="nav-item" onclick="alert('Hakuna mafaili yaliyopakuliwa.')"><i class="fa-solid fa-folder-arrow-down"></i><span>MY FILES</span></a>
+        <a href="#" class="nav-item" onclick="alert('Andrea Player v1.0')"><i class="fa-regular fa-user"></i><span>ME</span></a>
     </div>
 
     <script>
         const container = document.getElementById('videoContainer');
-        let activeVideoId = '';
+        let currentVideoId = '';
 
         function handleKeyPress(event) {
             if (event.key === 'Enter') executeSearch();
@@ -118,9 +106,7 @@
             const query = customQuery || document.getElementById('searchInput').value.trim();
             if (!query) return;
 
-            if (customQuery) {
-                document.getElementById('searchInput').value = customQuery;
-            }
+            if (customQuery) document.getElementById('searchInput').value = customQuery;
 
             container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inavuta matokeo ya "${query}"...</p>`;
 
@@ -150,7 +136,7 @@
         }
 
         function openDownloadModal(videoId, title) {
-            activeVideoId = videoId;
+            currentVideoId = videoId;
             document.getElementById('mTitle').innerText = title;
             document.getElementById('mThumb').src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
             document.getElementById('statusMsg').innerText = '';
@@ -163,41 +149,25 @@
             }
         }
 
-        async function processDownload(type) {
+        async function processDownload(format) {
             const status = document.getElementById('statusMsg');
-            status.style.color = '#38bdf8';
             status.innerText = 'Inaandaa link ya kupakua...';
 
-            const videoUrl = `https://www.youtube.com/watch?v=${activeVideoId}`;
-
             try {
-                // Inatumia API ya Cobalt bila haja ya iframe
-                let response = await fetch('https://api.cobalt.tools/api/json', {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        url: videoUrl,
-                        isAudioOnly: type === 'audio'
-                    })
-                });
+                let res = await fetch(`/api/download?videoId=${currentVideoId}&format=${format}`);
+                let data = await res.json();
 
-                let data = await response.json();
-
-                if (data && data.url) {
-                    status.style.color = '#22c55e';
-                    status.innerText = 'Pakua inaanza sasa!';
-                    window.location.href = data.url;
+                if (data.status === 'success' && data.downloadUrl) {
+                    status.innerText = 'Inaanza kupakua...';
+                    window.location.href = data.downloadUrl;
                 } else {
-                    // Mfumo wa dharura ikiwa Cobalt ipo busy
-                    window.open(`https://y2mate.nu/en/` + activeVideoId, '_blank');
+                    // Mfumo wa dharura ikiwa API backend bado haina library za kutosha
+                    window.open(`https://cobalt.tools/`, '_blank');
                     status.innerText = '';
                 }
             } catch (err) {
-                // Ukipata mgomo, inafungua mp3 direct downloader 
-                window.open(`https://ytmp3.mobi/`, '_blank');
+                // Ikifeli inaenda kupakua direct kupitia mp3 converter
+                window.open(`https://loader.to/en89/youtube-mp3-converter.html`, '_blank');
                 status.innerText = '';
             }
         }
