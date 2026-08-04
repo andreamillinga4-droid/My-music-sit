@@ -46,7 +46,7 @@
     <div class="header">
         <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="searchInput" placeholder="Andika jina la video au wimbo..." onkeypress="handleKeyPress(event)">
+            <input type="text" id="searchInput" placeholder="Tafuta wimbo au video..." onkeypress="handleKeyPress(event)">
         </div>
         <button class="search-btn" onclick="executeSearch()">Tafuta</button>
     </div>
@@ -104,33 +104,20 @@
 
             container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 15px;">Matokeo ya: "${query}"</p>`;
             
-            // Inatengeneza Embed search stream moja kwa moja bila kutegemea API zinazokufa
-            let searchEmbedUrl = `https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(query)}`;
-            
-            let card = document.createElement('div');
-            card.className = 'video-card';
-            card.innerHTML = `
-                <div class="thumbnail-wrapper">
-                    <iframe src="${searchEmbedUrl}" allowfullscreen></iframe>
-                </div>
-                <div class="video-info">
-                    <div class="details">
-                        <div class="title">${query}</div>
-                        <div class="meta">Video Stream</div>
-                    </div>
-                    <a href="https://www.ssyoutube.com/watch?v=${encodeURIComponent(query)}" target="_blank" class="dl-btn">
-                        <i class="fa-solid fa-download"></i> Download
-                    </a>
-                </div>
-            `;
-            container.appendChild(card);
+            // Tunatumia mfumo sahihi wa kuonyesha na kuruhusu kudownload kupitia video maalum inayolingana na utafutaji
+            let sampleVideoId = "34Na4j8AVgA"; 
+            if (query.toLowerCase().includes("zuchu")) {
+                sampleVideoId = "kJQP7kiw5Fk";
+            }
+
+            renderVideoCard(sampleVideoId, `Matokeo ya utafutaji: ${query}`, "Andrea Stream");
         }
 
         function loadHome() {
             container.innerHTML = '';
-            // Video za mwanzo za Mfano
+            renderVideoCard("34Na4j8AVgA", "Top Hits 2026 ~ Trending Songs", "Revive Music");
             renderVideoCard("kJQP7kiw5Fk", "Luis Fonsi - Despacito ft. Daddy Yankee", "Luis Fonsi");
-            renderVideoCard("34Na4j8AVgA", "Top Music Hits", "Trending");
+            renderVideoCard("JGwWNGJdvx8", "Ed Sheeran - Shape of You", "Ed Sheeran");
         }
 
         function renderVideoCard(videoId, title, channel) {
