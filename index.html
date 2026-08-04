@@ -37,7 +37,7 @@
         .modal-title { font-size: 13px; font-weight: bold; line-height: 1.2; color: #f8fafc; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
         .dl-buttons-container { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
-        .opt-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .opt-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; text-align: center;}
         .opt-mp3 { background: #22c55e; color: #fff; }
         .opt-mp4 { background: #38bdf8; color: #0f172a; }
 
@@ -73,15 +73,15 @@
             <p style="font-size: 13px; font-weight: bold; color: #94a3b8; text-align: center;">Chagua Format ya Kupakua:</p>
             
             <div class="dl-buttons-container">
-                <button class="opt-btn opt-mp3" onclick="processDownload('mp3')">
+                <a id="btnMp3" href="#" target="_blank" class="opt-btn opt-mp3">
                     <i class="fa-solid fa-music"></i> Pakua MP3 (Audio)
-                </button>
-                <button class="opt-btn opt-mp4" onclick="processDownload('mp4')">
+                </a>
+                <a id="btnMp4" href="#" target="_blank" class="opt-btn opt-mp4">
                     <i class="fa-solid fa-video"></i> Pakua MP4 (Video)
-                </button>
+                </a>
             </div>
 
-            <div id="statusMsg" class="status-msg"></div>
+            <div id="statusMsg" class="status-msg" style="color: #22c55e; margin-top: 12px; font-size: 12px;">Bonyeza kitufe hapo juu kitakupeleka moja kwa moja kwenye upakuaji!</div>
         </div>
     </div>
 
@@ -106,16 +106,19 @@
 
             if (customQuery) document.getElementById('searchInput').value = customQuery;
 
-            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inavuta matokeo ya "${query}"...</p>`;
+            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inatafuta video zaidi za "${query}"...</p>`;
 
             try {
-                let res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-                let result = await res.json();
+                let backupRes = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&filter=videos`);
+                let backupData = await backupRes.json();
 
-                if (result.status === 'success' && result.data.length > 0) {
-                    container.innerHTML = `<p style="color: #22c55e; padding: 5px 10px; font-size: 13px; font-weight: bold;">Matokeo ya: ${query} (${result.data.length} Video)</p>`;
-                    result.data.forEach(item => {
-                        renderVideoCard(item.id, item.title, item.author, item.ago || item.timestamp);
+                if (backupData && backupData.items && backupData.items.length > 0) {
+                    container.innerHTML = `<p style="color: #22c55e; padding: 5px 10px; font-size: 13px; font-weight: bold;">Matokeo ya: ${query} (${backupData.items.length} Video)</p>`;
+                    backupData.items.forEach(item => {
+                        let videoId = item.url ? item.url.split('v=')[1] : (item.videoId || '');
+                        if (videoId) {
+                            renderVideoCard(videoId, item.title, item.uploaderName || 'Unknown', item.uploadedDate || '');
+                        }
                     });
                 } else {
                     container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Hakuna video zilizopatikana.</p>`;
@@ -137,7 +140,11 @@
             currentVideoId = videoId;
             document.getElementById('mTitle').innerText = title;
             document.getElementById('mThumb').src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-            document.getElementById('statusMsg').innerText = '';
+            
+            // Tunabadilisha vifungo viwe Link halisi za moja kwa moja zinazofunguka kwenye tab mpya bila kuzuiwa na app
+            document.getElementById('btnMp3').href = `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${videoId}&f=mp3`;
+            document.getElementById('btnMp4').href = `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${videoId}&f=mp4`;
+
             document.getElementById('downloadModal').style.display = 'flex';
         }
 
@@ -145,23 +152,6 @@
             if (e.target.id === 'downloadModal') {
                 document.getElementById('downloadModal').style.display = 'none';
             }
-        }
-
-        function processDownload(format) {
-            const status = document.getElementById('statusMsg');
-            status.style.color = '#38bdf8';
-            status.innerText = 'Inafungua mfumo wa kupakua...';
-
-            let downloadUrl = format === 'mp3'
-                ? `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${currentVideoId}&f=mp3`
-                : `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${currentVideoId}&f=mp4`;
-
-            window.open(downloadUrl, '_blank');
-
-            setTimeout(() => {
-                status.style.color = '#22c55e';
-                status.innerText = 'Dirisha la kupakua limefunguliwa!';
-            }, 1000);
         }
 
         function renderVideoCard(videoId, title, channel, timeAgo) {
