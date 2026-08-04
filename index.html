@@ -28,16 +28,16 @@
         
         .dl-trigger-btn { width: 100%; background: #ef4444; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
 
-        /* VidMate Style Bottom Sheet Modal */
-        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
-        .modal-content { background: #ffffff; color: #1e293b; width: 100%; max-width: 500px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 15px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease-out; }
+        /* Bottom Sheet Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.75); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
+        .modal-content { background: #1e293b; color: #fff; width: 100%; max-width: 500px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease-out; }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-        .modal-header { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; }
-        .modal-thumb { width: 100px; height: 60px; border-radius: 6px; object-fit: cover; }
-        .modal-title { font-size: 13px; font-weight: bold; line-height: 1.2; color: #0f172a; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .modal-header { display: flex; gap: 12px; margin-bottom: 15px; align-items: center; }
+        .modal-thumb { width: 100px; height: 60px; border-radius: 8px; object-fit: cover; }
+        .modal-title { font-size: 13px; font-weight: bold; line-height: 1.2; color: #f8fafc; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-        .download-box-frame { width: 100%; height: 210px; border: none; border-radius: 10px; background: #f1f5f9; margin-top: 10px; }
+        .dl-iframe-container { width: 100%; height: 260px; border: none; border-radius: 12px; background: #0f172a; margin-top: 10px; overflow: hidden; }
 
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 500; }
@@ -59,7 +59,7 @@
         <p style="text-align: center; color: #94a3b8; padding: 20px;">Tafuta wimbo au msanii hapo juu...</p>
     </div>
 
-    <!-- VidMate Download Modal -->
+    <!-- VidMate Style Bottom Sheet Modal -->
     <div class="modal-overlay" id="downloadModal" onclick="closeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
@@ -67,9 +67,11 @@
                 <div id="mTitle" class="modal-title">...</div>
             </div>
 
-            <p style="font-size: 12px; font-weight: bold; color: #64748b; text-align: center;">Chagua Mfumo wa Kupakua (MP3 / Video):</p>
+            <p style="font-size: 12px; font-weight: bold; color: #38bdf8; text-align: center; margin-bottom: 5px;">
+                <i class="fa-solid fa-download"></i> Chagua Format Unayotaka Kupakua:
+            </p>
             
-            <iframe id="dlIframe" class="download-box-frame" src=""></iframe>
+            <iframe id="dlIframe" class="dl-iframe-container" src=""></iframe>
         </div>
     </div>
 
@@ -138,8 +140,8 @@
             document.getElementById('mTitle').innerText = title;
             document.getElementById('mThumb').src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
             
-            // Inapakia downloader ya direct iframe ndani ya modal
-            document.getElementById('dlIframe').src = `https://y2mate.is/embed?url=https://www.youtube.com/watch?v=${videoId}`;
+            // Tumia widget rasmi ya loader.to ambayo inatengeneza mp3/mp4 direct hapo hapo
+            document.getElementById('dlIframe').src = `https://loader.to/api/card/?url=https://www.youtube.com/watch?v=${videoId}`;
             document.getElementById('downloadModal').style.display = 'flex';
         }
 
