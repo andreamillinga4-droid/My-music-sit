@@ -28,12 +28,13 @@
         .thumbnail-wrapper { position: relative; width: 100%; height: 210px; background: #000; }
         .thumbnail-wrapper iframe { width: 100%; height: 100%; border: none; }
         
-        .video-info { display: flex; padding: 12px; align-items: center; justify-content: space-between; }
-        .details { flex: 1; padding-right: 10px; }
-        .title { font-size: 14px; font-weight: 600; line-height: 1.3; color: #f8fafc; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .meta { font-size: 12px; color: #94a3b8; }
+        .video-info { padding: 12px; }
+        .title { font-size: 14px; font-weight: 600; line-height: 1.3; color: #f8fafc; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .meta { font-size: 12px; color: #94a3b8; margin-bottom: 10px; display: flex; justify-content: space-between; }
         
-        .dl-btn { background: #22c55e; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .actions { display: flex; gap: 8px; }
+        .dl-btn { flex: 1; background: #22c55e; color: white; border: none; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .dl-btn-alt { background: #eab308; color: #000; }
 
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 500; }
@@ -46,7 +47,7 @@
     <div class="header">
         <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="searchInput" placeholder="Tafuta video au wimbo..." onkeypress="handleKeyPress(event)">
+            <input type="text" id="searchInput" placeholder="Tafuta wimbo au video..." onkeypress="handleKeyPress(event)">
         </div>
         <button class="search-btn" onclick="executeSearch()">Tafuta</button>
     </div>
@@ -71,7 +72,7 @@
     </div>
 
     <div id="videoContainer">
-        <p style="text-align: center; color: #94a3b8; padding: 20px;">Tafuta wimbo wowote hapo juu...</p>
+        <p style="text-align: center; color: #94a3b8; padding: 20px;">Tafuta wimbo wowote kuona hadi matokeo 120 ya mpya zaidi...</p>
     </div>
 
     <div class="bottom-nav">
@@ -104,41 +105,46 @@
             const query = document.getElementById('searchInput').value.trim();
             if (!query) return;
 
-            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inatafuta kupitia server yako...</p>`;
+            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inavuta video 120 na kupanga mpya zaidi juu...</p>`;
 
             try {
-                // Inatumia Serverless API uliyoitengeneza Vercel
                 let res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
                 let result = await res.json();
 
                 if (result.status === 'success' && result.data.length > 0) {
-                    container.innerHTML = '';
+                    container.innerHTML = `<p style="color: #22c55e; padding: 5px 10px; font-size: 13px;">Zimopatikana video ${result.data.length} (Mpya zipo juu)</p>`;
                     result.data.forEach(item => {
-                        renderVideoCard(item.id, item.title, item.author);
+                        renderVideoCard(item.id, item.title, item.author, item.ago || item.timestamp);
                     });
                 } else {
                     container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Hakuna video zilizopatikana.</p>`;
                 }
             } catch (err) {
-                container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Tatizo la mtandao. Subiri kidogo au jaribu tena.</p>`;
+                container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Tatizo la mtandao. Subiri Vercel imalize ku-deploy kisha ujaribu tena.</p>`;
             }
         }
 
-        function renderVideoCard(videoId, title, channel) {
+        function renderVideoCard(videoId, title, channel, timeAgo) {
             let card = document.createElement('div');
             card.className = 'video-card';
             card.innerHTML = `
                 <div class="thumbnail-wrapper">
-                    <iframe src="https://www.youtube-nocookie.com/embed/${videoId}" allowfullscreen></iframe>
+                    <iframe src="https://www.youtube-nocookie.com/embed/${videoId}" allowfullscreen loading="lazy"></iframe>
                 </div>
                 <div class="video-info">
-                    <div class="details">
-                        <div class="title">${title}</div>
-                        <div class="meta">${channel}</div>
+                    <div class="title">${title}</div>
+                    <div class="meta">
+                        <span>${channel}</span>
+                        <span>🕒 ${timeAgo}</span>
                     </div>
-                    <a href="https://ssyoutube.com/watch?v=${videoId}" target="_blank" class="dl-btn">
-                        <i class="fa-solid fa-download"></i> Download
-                    </a>
+                    <div class="actions">
+                        <a href="https://ssyoutube.com/watch?v=${videoId}" target="_blank" class="dl-btn">
+                            <i class="fa-solid fa-download"></i> Download Video
+                        </a>
+                        <a href="https://cobalt.tools" target="_blank" class="dl-btn dl-btn-alt">
+                            <i class="fa-solid fa-music"></i> Option 2
+                        </a>
+                    </div>
                 </div>
             `;
             container.appendChild(card);
