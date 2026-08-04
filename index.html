@@ -16,12 +16,12 @@
         .search-box input { border: none; background: transparent; width: 100%; outline: none; font-size: 14px; }
         .download-icon { font-size: 20px; color: #444; }
 
-        /* Chips / Tags */
+        /* Tags */
         .tags { display: flex; gap: 10px; padding: 10px 15px; background: #fff; overflow-x: auto; }
         .tag { padding: 6px 14px; border-radius: 15px; font-size: 13px; font-weight: bold; background: #f0f0f0; color: #333; border: none; cursor: pointer; white-space: nowrap; }
         .tag.active { background: #222; color: #fff; }
 
-        /* Shortcut Icons */
+        /* Shortcuts */
         .shortcuts { display: flex; justify-content: space-around; padding: 15px; background: #fff; margin-bottom: 10px; }
         .shortcut-item { text-decoration: none; color: #444; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 500; }
         .icon-circle { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; margin-bottom: 5px; }
@@ -31,19 +31,15 @@
         .instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
         .sites { background: #e5e7eb; color: #444; }
 
-        /* Video Feed */
-        .video-card { background: #fff; margin-bottom: 12px; }
-        .thumbnail-wrapper { position: relative; width: 100%; }
-        .thumbnail-wrapper img { width: 100%; display: block; border-radius: 12px 12px 0 0; }
-        .duration { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: #fff; font-size: 11px; padding: 2px 5px; border-radius: 3px; }
-        .views { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 3px; }
+        /* Video Container */
+        .video-card { background: #fff; margin-bottom: 15px; }
+        .video-player { position: relative; padding-bottom: 56.25%; /* 16:9 Aspect Ratio */ height: 0; overflow: hidden; }
+        .video-player iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
         
         .video-info { display: flex; padding: 12px; align-items: flex-start; position: relative; }
-        .channel-avatar { width: 36px; height: 36px; border-radius: 50%; margin-right: 10px; }
-        .details { flex: 1; padding-right: 30px; }
-        .title { font-size: 14px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .details { flex: 1; }
+        .title { font-size: 14px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
         .meta { font-size: 12px; color: #666; }
-        .dl-btn { position: absolute; right: 12px; top: 15px; color: #666; font-size: 18px; text-decoration: none; }
 
         /* Bottom Navigation Bar */
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
@@ -58,7 +54,7 @@
     <div class="header">
         <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" placeholder="Search or enter url">
+            <input type="text" id="searchInput" placeholder="Search YouTube video..." onkeypress="handleSearch(event)">
         </div>
         <i class="fa-solid fa-download download-icon"></i>
     </div>
@@ -71,19 +67,19 @@
 
     <!-- Shortcuts -->
     <div class="shortcuts">
-        <a href="https://m.youtube.com" class="shortcut-item">
+        <a href="https://m.youtube.com" target="_blank" class="shortcut-item">
             <div class="icon-circle youtube"><i class="fa-brands fa-youtube"></i></div>
             <span>Youtube</span>
         </a>
-        <a href="https://web.whatsapp.com" class="shortcut-item">
+        <a href="https://web.whatsapp.com" target="_blank" class="shortcut-item">
             <div class="icon-circle whatsapp"><i class="fa-brands fa-whatsapp"></i></div>
             <span>WhatsApp</span>
         </a>
-        <a href="https://m.facebook.com" class="shortcut-item">
+        <a href="https://m.facebook.com" target="_blank" class="shortcut-item">
             <div class="icon-circle facebook"><i class="fa-brands fa-facebook-f"></i></div>
             <span>Facebook</span>
         </a>
-        <a href="https://www.instagram.com" class="shortcut-item">
+        <a href="https://www.instagram.com" target="_blank" class="shortcut-item">
             <div class="icon-circle instagram"><i class="fa-brands fa-instagram"></i></div>
             <span>Instagram</span>
         </a>
@@ -93,37 +89,32 @@
         </a>
     </div>
 
-    <!-- Video 1 -->
-    <div class="video-card">
-        <div class="thumbnail-wrapper">
-            <img src="https://img.youtube.com/vi/34Na4j8AVgA/maxresdefault.jpg" alt="Video">
-            <span class="views">48M views</span>
-            <span class="duration">2:29:42</span>
-        </div>
-        <div class="video-info">
-            <img src="https://via.placeholder.com/36/ef4444/ffffff?text=R" class="channel-avatar">
-            <div class="details">
-                <div class="title">Top Hits 2026 ~ Trending Songs 2026 ~ Top Songs 2026 Top Music 🎶🎧</div>
-                <div class="meta">Revive Music · 1 year ago</div>
+    <!-- Video Feed Container -->
+    <div id="videoContainer">
+        <!-- Video 1 -->
+        <div class="video-card">
+            <div class="video-player">
+                <iframe src="https://www.youtube.com/embed/34Na4j8AVgA" allowfullscreen></iframe>
             </div>
-            <a href="#" class="dl-btn"><i class="fa-solid fa-download"></i></a>
+            <div class="video-info">
+                <div class="details">
+                    <div class="title">Top Hits 2026 ~ Trending Songs 2026</div>
+                    <div class="meta">Revive Music · 48M views</div>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- Video 2 -->
-    <div class="video-card">
-        <div class="thumbnail-wrapper">
-            <img src="https://img.youtube.com/vi/h3S4A8_L8i8/maxresdefault.jpg" alt="Video">
-            <span class="views">94M views</span>
-            <span class="duration">3:24</span>
-        </div>
-        <div class="video-info">
-            <img src="https://via.placeholder.com/36/333/ffffff?text=A" class="channel-avatar">
-            <div class="details">
-                <div class="title">Asake - Lonely At The Top (Official Video)</div>
-                <div class="meta">ASAKE · 2 years ago</div>
+        <!-- Video 2 -->
+        <div class="video-card">
+            <div class="video-player">
+                <iframe src="https://www.youtube.com/embed/h3S4A8_L8i8" allowfullscreen></iframe>
             </div>
-            <a href="#" class="dl-btn"><i class="fa-solid fa-download"></i></a>
+            <div class="video-info">
+                <div class="details">
+                    <div class="title">Asake - Lonely At The Top (Official Video)</div>
+                    <div class="meta">ASAKE · 94M views</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -146,6 +137,17 @@
             <span>ME</span>
         </a>
     </div>
+
+    <script>
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                const query = document.getElementById('searchInput').value;
+                if (query) {
+                    window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(query), '_blank');
+                }
+            }
+        }
+    </script>
 
 </body>
 </html>
