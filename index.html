@@ -47,6 +47,9 @@
         .option-format { font-size: 11px; color: #64748b; }
 
         .download-action-btn { width: 100%; background: #ef4444; color: white; border: none; padding: 12px; border-radius: 25px; font-weight: bold; font-size: 15px; margin-top: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); }
+        .download-action-btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+
+        .status-msg { margin-top: 10px; font-size: 12px; text-align: center; font-weight: bold; }
 
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 500; }
@@ -107,9 +110,10 @@
                 </label>
             </div>
 
-            <button class="download-action-btn" onclick="startDownload()">
+            <button class="download-action-btn" id="dlBtn" onclick="startDirectDownload()">
                 <i class="fa-solid fa-download"></i> DOWNLOAD NOW
             </button>
+            <div id="statusMsg" class="status-msg"></div>
         </div>
     </div>
 
@@ -179,6 +183,12 @@
             currentVideoId = videoId;
             document.getElementById('mTitle').innerText = title;
             document.getElementById('mThumb').src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+            document.getElementById('statusMsg').innerText = '';
+            
+            const btn = document.getElementById('dlBtn');
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-download"></i> DOWNLOAD NOW`;
+            
             document.getElementById('downloadModal').style.display = 'flex';
         }
 
@@ -188,19 +198,63 @@
             }
         }
 
-        function startDownload() {
+        async function startDirectDownload() {
             if (!currentVideoId) return;
             const selectedOpt = document.querySelector('input[name="formatOpt"]:checked').value;
-            
-            let downloadLink = '';
-            if (selectedOpt === 'mp3') {
-                downloadLink = `https://y2mate.is/download?url=https://www.youtube.com/watch?v=${currentVideoId}`;
-            } else {
-                downloadLink = `https://y2mate.is/download?url=https://www.youtube.com/watch?v=${currentVideoId}`;
-            }
+            const btn = document.getElementById('dlBtn');
+            const status = document.getElementById('statusMsg');
 
-            window.open(downloadLink, '_blank');
-            document.getElementById('downloadModal').style.display = 'none';
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Inaandaa faili...`;
+            status.style.color = '#38bdf8';
+            status.innerText = 'Inatafuta link ya moja kwa moja...';
+
+            const videoUrl = `https://www.youtube.com/watch?v=${currentVideoId}`;
+
+            try {
+                // Kutumia API kualika download link ya moja kwa moja
+                let response = await fetch('https://api.cobalt.tools/api/json', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        url: videoUrl,
+                        downloadMode: selectedOpt === 'mp3' ? 'audio' : 'video',
+                        videoQuality: selectedOpt
+                    })
+                });
+
+                let data = await response.json();
+
+                if (data && data.url) {
+                    status.style.color = '#22c55e';
+                    status.innerText = 'Inaanza kupakua...';
+                    
+                    // Fungua link moja kwa moja ili browser/phone downloader ianze kupakua
+                    const a = document.createElement('a');
+                    a.href = data.url;
+                    a.download = '';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    setTimeout(() => {
+                        document.getElementById('downloadModal').style.display = 'none';
+                    }, 1500);
+                } else {
+                    throw new Error('API haijarudisha link');
+                }
+            } catch (err) {
+                // Fallback direct stream kama API ya Cobalt ipo busy
+                let fallbackUrl = selectedOpt === 'mp3'
+                    ? `https://api.vevioz.com/api/button/mp3/${currentVideoId}`
+                    : `https://api.vevioz.com/api/button/videos/${currentVideoId}`;
+                
+                window.location.href = fallbackUrl;
+                document.getElementById('downloadModal').style.display = 'none';
+            }
         }
 
         function renderVideoCard(videoId, title, channel, timeAgo) {
