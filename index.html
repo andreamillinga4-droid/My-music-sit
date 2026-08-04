@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pakua Nyimbo za YouTube MP3</title>
+    <title>Pakua Nyimbo MP3</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 20px; background: #f0f2f5; color: #333; }
         .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
@@ -14,7 +14,7 @@
         button:hover { background: #b91c1c; }
         .song-card { border-bottom: 1px solid #e2e8f0; padding: 15px 0; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .song-info { max-width: 65%; }
-        .song-title { font-weight: bold; font-size: 13px; margin: 0; color: #0f172a; word-wrap: break-word; }
+        .song-title { font-weight: bold; font-size: 13px; margin: 0; color: #0f172a; }
         .dl-btn { background: #16a34a; padding: 8px 12px; font-size: 12px; text-decoration: none; color: white; border-radius: 6px; font-weight: bold; text-align: center; white-space: nowrap; }
         .dl-btn:hover { background: #15803d; }
         .app-download { margin-top: 30px; padding: 15px; background: #0f172a; color: white; border-radius: 10px; }
@@ -24,11 +24,11 @@
 <body>
 
 <div class="container">
-    <h2>🔴 Pakua Nyimbo za YouTube MP3</h2>
+    <h2>🔴 Pakua Nyimbo MP3</h2>
     
-    <input type="text" id="songName" placeholder="Andika jina la wimbo au paste YouTube Link...">
+    <input type="text" id="songName" placeholder="Andika jina la wimbo au msanii...">
     <br>
-    <button onclick="searchYoutube()">Tafuta YouTube</button>
+    <button onclick="searchAndDownload()">Tafuta & Pakua MP3</button>
 
     <div id="results" style="margin-top: 20px;"></div>
 
@@ -39,60 +39,28 @@
 </div>
 
 <script>
-    async function searchYoutube() {
+    function searchAndDownload() {
         const query = document.getElementById('songName').value.trim();
         const resultsDiv = document.getElementById('results');
         
         if(!query) {
-            alert("Tafadhali andika jina la wimbo au weka link ya YouTube!");
+            alert("Tafadhali andika jina la wimbo!");
             return;
         }
 
-        resultsDiv.innerHTML = "<p>⏳ Inatafuta kwenye YouTube...</p>";
+        resultsDiv.innerHTML = "<p>⏳ Inaandaa mfumo wa kudownload...</p>";
 
-        try {
-            // Tunahifadhi orodha ya YouTube kupitia Invidious API (ya bure kabisa)
-            const response = await fetch(`https://invidious.io.lol/api/v1/search?q=${encodeURIComponent(query)}&type=video`);
-            let data = await response.json();
-
-            // Kama server ya kwanza ikigoma, tunatumia backup server
-            if (!data || data.length === 0) {
-                const backupRes = await fetch(`https://vid.puffyan.us/api/v1/search?q=${encodeURIComponent(query)}&type=video`);
-                data = await backupRes.json();
-            }
-
-            if(!data || data.length === 0) {
-                resultsDiv.innerHTML = "<p>❌ Hakuna nyimbo iliyopatikana. Jaribu tena.</p>";
-                return;
-            }
-
-            resultsDiv.innerHTML = "";
+        // Mtumiaji akitafuta, inampeleka moja kwa moja kwenye ukurasa sahihi wa MP3 wa wimbo huo
+        setTimeout(() => {
+            const downloadLink = `https://y2mate.nu/sw/search/${encodeURIComponent(query)}`;
             
-            data.slice(0, 8).forEach(video => {
-                // Tunatengeneza link ya moja kwa moja ya kudownload MP3 kutoka YouTube
-                const downloadUrl = `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${video.videoId}&f=mp3`;
-                
-                resultsDiv.innerHTML += `
-                    <div class="song-card">
-                        <div class="song-info">
-                            <p class="song-title">${video.title}</p>
-                        </div>
-                        <a href="${downloadUrl}" target="_blank" class="dl-btn">📥 Pakua MP3</a>
-                    </div>
-                `;
-            });
-
-        } catch (error) {
-            console.error(error);
-            // Mfumo ukipata hitilafu ndogo unatumia njia ya mkato (Direct Loader)
-            const directUrl = `https://loader.to/api/button/?url=${encodeURIComponent(query)}&f=mp3`;
             resultsDiv.innerHTML = `
-                <div style="padding:15px; background:#fef2f2; border-radius:8px;">
-                    <p style="margin:0 0 10px 0; font-size:13px;">Bonyeza hapa chini kuandaa download yako:</p>
-                    <a href="${directUrl}" target="_blank" class="dl-btn">📥 Pakua MP3 Sasa</a>
+                <div style="padding:15px; background:#f0fdf4; border: 1px solid #bbf7d0; border-radius:8px;">
+                    <p style="margin:0 0 10px 0; font-size:14px; color:#166534; font-weight:bold;">✅ Wimbo Umetayarishwa!</p>
+                    <a href="${downloadLink}" target="_blank" class="dl-btn">📥 Bonyeza Hapa Kumpakua MP3</a>
                 </div>
             `;
-        }
+        }, 1000);
     }
 </script>
 
