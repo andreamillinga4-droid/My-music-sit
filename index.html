@@ -37,19 +37,7 @@
         .modal-thumb { width: 100px; height: 60px; border-radius: 6px; object-fit: cover; }
         .modal-title { font-size: 13px; font-weight: bold; line-height: 1.2; color: #0f172a; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-        .section-title { font-size: 14px; font-weight: bold; color: #ef4444; margin: 12px 0 8px 0; display: flex; align-items: center; gap: 6px; }
-        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        
-        .option-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-        .option-item input { accent-color: #ef4444; }
-        .option-info { display: flex; flex-direction: column; }
-        .option-quality { font-size: 13px; font-weight: bold; color: #0f172a; }
-        .option-format { font-size: 11px; color: #64748b; }
-
-        .download-action-btn { width: 100%; background: #ef4444; color: white; border: none; padding: 12px; border-radius: 25px; font-weight: bold; font-size: 15px; margin-top: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); }
-        .download-action-btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
-
-        .status-msg { margin-top: 10px; font-size: 12px; text-align: center; font-weight: bold; }
+        .download-box-frame { width: 100%; height: 210px; border: none; border-radius: 10px; background: #f1f5f9; margin-top: 10px; }
 
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 500; }
@@ -79,41 +67,9 @@
                 <div id="mTitle" class="modal-title">...</div>
             </div>
 
-            <!-- Music Section -->
-            <div class="section-title"><i class="fa-solid fa-music"></i> Music</div>
-            <div class="options-grid">
-                <label class="option-item">
-                    <input type="radio" name="formatOpt" value="mp3" checked>
-                    <div class="option-info">
-                        <span class="option-quality">MP3 Audio</span>
-                        <span class="option-format">Muziki Mwenyewe</span>
-                    </div>
-                </label>
-            </div>
-
-            <!-- Video Section -->
-            <div class="section-title"><i class="fa-solid fa-video"></i> Video</div>
-            <div class="options-grid">
-                <label class="option-item">
-                    <input type="radio" name="formatOpt" value="360">
-                    <div class="option-info">
-                        <span class="option-quality">360P <small>(MP4)</small></span>
-                        <span class="option-format">Low Data</span>
-                    </div>
-                </label>
-                <label class="option-item">
-                    <input type="radio" name="formatOpt" value="720">
-                    <div class="option-info">
-                        <span class="option-quality">720P HD <small>(MP4)</small></span>
-                        <span class="option-format">Standard HD</span>
-                    </div>
-                </label>
-            </div>
-
-            <button class="download-action-btn" id="dlBtn" onclick="startDirectDownload()">
-                <i class="fa-solid fa-download"></i> DOWNLOAD NOW
-            </button>
-            <div id="statusMsg" class="status-msg"></div>
+            <p style="font-size: 12px; font-weight: bold; color: #64748b; text-align: center;">Chagua Mfumo wa Kupakua (MP3 / Video):</p>
+            
+            <iframe id="dlIframe" class="download-box-frame" src=""></iframe>
         </div>
     </div>
 
@@ -138,7 +94,6 @@
 
     <script>
         const container = document.getElementById('videoContainer');
-        let currentVideoId = '';
 
         function handleKeyPress(event) {
             if (event.key === 'Enter') executeSearch();
@@ -180,80 +135,18 @@
         }
 
         function openDownloadModal(videoId, title) {
-            currentVideoId = videoId;
             document.getElementById('mTitle').innerText = title;
             document.getElementById('mThumb').src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-            document.getElementById('statusMsg').innerText = '';
             
-            const btn = document.getElementById('dlBtn');
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-download"></i> DOWNLOAD NOW`;
-            
+            // Inapakia downloader ya direct iframe ndani ya modal
+            document.getElementById('dlIframe').src = `https://y2mate.is/embed?url=https://www.youtube.com/watch?v=${videoId}`;
             document.getElementById('downloadModal').style.display = 'flex';
         }
 
         function closeModal(e) {
             if (e.target.id === 'downloadModal') {
                 document.getElementById('downloadModal').style.display = 'none';
-            }
-        }
-
-        async function startDirectDownload() {
-            if (!currentVideoId) return;
-            const selectedOpt = document.querySelector('input[name="formatOpt"]:checked').value;
-            const btn = document.getElementById('dlBtn');
-            const status = document.getElementById('statusMsg');
-
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Inaandaa faili...`;
-            status.style.color = '#38bdf8';
-            status.innerText = 'Inatafuta link ya moja kwa moja...';
-
-            const videoUrl = `https://www.youtube.com/watch?v=${currentVideoId}`;
-
-            try {
-                // Kutumia API kualika download link ya moja kwa moja
-                let response = await fetch('https://api.cobalt.tools/api/json', {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        url: videoUrl,
-                        downloadMode: selectedOpt === 'mp3' ? 'audio' : 'video',
-                        videoQuality: selectedOpt
-                    })
-                });
-
-                let data = await response.json();
-
-                if (data && data.url) {
-                    status.style.color = '#22c55e';
-                    status.innerText = 'Inaanza kupakua...';
-                    
-                    // Fungua link moja kwa moja ili browser/phone downloader ianze kupakua
-                    const a = document.createElement('a');
-                    a.href = data.url;
-                    a.download = '';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-
-                    setTimeout(() => {
-                        document.getElementById('downloadModal').style.display = 'none';
-                    }, 1500);
-                } else {
-                    throw new Error('API haijarudisha link');
-                }
-            } catch (err) {
-                // Fallback direct stream kama API ya Cobalt ipo busy
-                let fallbackUrl = selectedOpt === 'mp3'
-                    ? `https://api.vevioz.com/api/button/mp3/${currentVideoId}`
-                    : `https://api.vevioz.com/api/button/videos/${currentVideoId}`;
-                
-                window.location.href = fallbackUrl;
-                document.getElementById('downloadModal').style.display = 'none';
+                document.getElementById('dlIframe').src = '';
             }
         }
 
