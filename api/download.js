@@ -5,35 +5,30 @@ export default async function handler(req, res) {
         return res.status(400).json({ status: 'error', message: 'Video ID inahitajika' });
     }
 
-    const instances = [
-        'https://pipedapi.kavin.rocks',
-        'https://api.piped.private.coffee',
-        'https://pipedapi.mha.fi'
-    ];
+    try {
+        const response = await fetch('https://co.wuk.sh/api/json', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                url: `https://www.youtube.com/watch?v=${videoId}`,
+                isAudioOnly: format === 'mp3',
+                aFormat: 'mp3'
+            })
+        });
 
-    for (let instance of instances) {
-        try {
-            const response = await fetch(`${instance}/streams/${videoId}`);
-            if (!response.ok) continue;
-            
-            const data = await response.json();
+        const data = await response.json();
 
-            if (format === 'mp3') {
-                const audioStream = data.audioStreams.find(s => s.mimeType.includes('audio/mp4') || s.mimeType.includes('audio/webm'));
-                if (audioStream && audioStream.url) {
-                    return res.status(200).json({ status: 'success', downloadUrl: audioStream.url });
-                }
-            } else {
-                const videoStream = data.videoStreams.find(s => s.hasVideo && s.hasAudio && s.quality === '720p') || 
-                                    data.videoStreams.find(s => s.hasVideo && s.hasAudio);
-                if (videoStream && videoStream.url) {
-                    return res.status(200).json({ status: 'success', downloadUrl: videoStream.url });
-                }
-            }
-        } catch (e) {
-            continue;
+        if (data && data.url) {
+            return res.status(200).json({ status: 'success', downloadUrl: data.url });
+        } else if (data && data.picker && data.picker.length > 0) {
+            return res.status(200).json({ status: 'success', downloadUrl: data.picker[0].url });
+        } else {
+            return res.status(500).json({ status: 'error', message: 'Imeshindwa kupata link' });
         }
+    } catch (error) {
+        return res.status(500).json({ status: 'error', message: 'Tatizo la mtandao kwenye server' });
     }
-
-    return res.status(500).json({ status: 'error', message: 'Servers zote zipo busy, jaribu tena baadaye.' });
 }
