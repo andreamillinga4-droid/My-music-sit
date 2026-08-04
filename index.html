@@ -28,15 +28,15 @@
         /* Video Feed Container */
         #videoContainer { padding: 10px; }
         .video-card { background: #1e293b; border-radius: 12px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
-        .thumbnail-wrapper { position: relative; width: 100%; height: 200px; background: #000; }
-        .thumbnail-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .thumbnail-wrapper { position: relative; width: 100%; height: 210px; background: #000; }
+        .thumbnail-wrapper iframe { width: 100%; height: 100%; border: none; }
         
         .video-info { display: flex; padding: 12px; align-items: center; justify-content: space-between; }
         .details { flex: 1; padding-right: 10px; }
         .title { font-size: 14px; font-weight: 600; line-height: 1.3; color: #f8fafc; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .meta { font-size: 12px; color: #94a3b8; }
         
-        .dl-btn { background: #22c55e; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+        .dl-btn { background: #22c55e; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
         .dl-btn:hover { background: #16a34a; }
 
         /* Bottom Navigation Bar */
@@ -54,7 +54,7 @@
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" id="searchInput" placeholder="Tafuta video au bandika link..." onkeypress="searchVideos(event)">
         </div>
-        <i class="fa-solid fa-download download-icon" onclick="alert('Ingiza link ya video hapo juu ili kudownload!')"></i>
+        <i class="fa-solid fa-download download-icon" onclick="alert('Ingiza link ya video hapo juu kisha ubonyeze Enter ili kudownload!')"></i>
     </div>
 
     <!-- Shortcuts -->
@@ -79,7 +79,7 @@
 
     <!-- Video Feed -->
     <div id="videoContainer">
-        <p style="text-align: center; color: #94a3b8; padding: 20px;">Inapakia video mpya...</p>
+        <p style="text-align: center; color: #94a3b8; padding: 20px;">Inapakia video...</p>
     </div>
 
     <!-- Bottom Navigation Bar -->
@@ -92,7 +92,7 @@
             <i class="fa-solid fa-circle-play"></i>
             <span>SHORTS</span>
         </a>
-        <a href="#" class="nav-item" onclick="alertHakunaFiles()">
+        <a href="#" class="nav-item" onclick="alert('Hakuna mafaili yaliyopakuliwa.')">
             <i class="fa-solid fa-folder-arrow-down"></i>
             <span>MY FILES</span>
         </a>
@@ -103,47 +103,61 @@
     </div>
 
     <script>
-        // Hapa tunatumia API ya umma kuleta video zinazobadilika kila wakati (Trending Videos)
-        async function loadTrendingVideos() {
+        // Orodha ya Video za Kwanza (Fallback Video List) ili kuhakikisha ukurasa haukai wazi kamwe
+        const defaultVideos = [
+            { id: "34Na4j8AVgA", title: "Top Hits 2026 ~ Trending Songs 2026", channel: "Revive Music" },
+            { id: "h3S4A8_L8i8", title: "Asake - Lonely At The Top (Official Video)", channel: "ASAKE" },
+            { id: "kJQP7kiw5Fk", title: "Luis Fonsi - Despacito ft. Daddy Yankee", channel: "Luis Fonsi" },
+            { id: "JGwWNGJdvx8", title: "Ed Sheeran - Shape of You (Official Music Video)", channel: "Ed Sheeran" }
+        ];
+
+        async function loadVideos() {
             const container = document.getElementById('videoContainer');
+            
             try {
-                // Tunatumia public piped/invidious API kuleta video za sasa hivi moja kwa moja
-                let response = await fetch('https://pipedapi.kavin.rocks/trending?region=TZ');
-                let videos = await response.json();
-                
-                container.innerHTML = '';
-                
-                // Tunachagua video 10 za mwanzo kuonyesha kwenye ukurasa
-                videos.slice(0, 10).forEach(video => {
-                    let videoId = video.url.split('=')[1];
-                    let card = document.createElement('div');
-                    card.className = 'video-card';
-                    
-                    card.innerHTML = `
-                        <div class="thumbnail-wrapper">
-                            <iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>
-                        </div>
-                        <div class="video-info">
-                            <div class="details">
-                                <div class="title">${video.title}</div>
-                                <div class="meta">${video.uploaderName} · ${formatViews(video.views)} views</div>
-                            </div>
-                            <a href="https://www.ssyoutube.com/watch?v=${videoId}" target="_blank" class="dl-btn">
-                                <i class="fa-solid fa-download"></i> Download
-                            </a>
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-            } catch (error) {
-                container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Imeshindikana kupakia video. Hakikisha una intaneti.</p>`;
+                // Inachukua RSS Feed ya YouTube kupitia rss2json converter
+                let res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.youtube.com%2Ffeeds%2Fvideos.xml%3Fchannel_id%3DUC-9-kyTW8ZkZNDHQJ6FgpwQ');
+                let data = await res.json();
+
+                if (data.status === 'ok' && data.items.length > 0) {
+                    container.innerHTML = '';
+                    data.items.forEach(item => {
+                        let videoId = item.link.split('v=')[1];
+                        renderVideoCard(container, videoId, item.title, item.author);
+                    });
+                } else {
+                    loadFallback(container);
+                }
+            } catch (err) {
+                loadFallback(container);
             }
         }
 
-        function formatViews(views) {
-            if (views >= 1000000) return (views / 1000000).toFixed(1) + 'M';
-            if (views >= 1000) return (views / 1000).toFixed(1) + 'K';
-            return views;
+        function loadFallback(container) {
+            container.innerHTML = '';
+            defaultVideos.forEach(v => {
+                renderVideoCard(container, v.id, v.title, v.channel);
+            });
+        }
+
+        function renderVideoCard(container, videoId, title, channel) {
+            let card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `
+                <div class="thumbnail-wrapper">
+                    <iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <div class="details">
+                        <div class="title">${title}</div>
+                        <div class="meta">${channel}</div>
+                    </div>
+                    <a href="https://www.ssyoutube.com/watch?v=${videoId}" target="_blank" class="dl-btn">
+                        <i class="fa-solid fa-download"></i> Download
+                    </a>
+                </div>
+            `;
+            container.appendChild(card);
         }
 
         function searchVideos(event) {
@@ -151,24 +165,17 @@
                 let query = document.getElementById('searchInput').value.trim();
                 if (query) {
                     if (query.startsWith('http')) {
-                        // Kama ameweka link moja kwa moja, inampeleka kwenye downloader ya video
                         window.open('https://en.savefrom.net/1-youtube-downloader-7/?url=' + encodeURIComponent(query), '_blank');
                     } else {
-                        // Kama ni jina, inatafuta YouTube
                         window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(query), '_blank');
                     }
                 }
             }
         }
 
-        function alertHakunaFiles() {
-            alert('Hakuna faili lililopakuliwa bado kwenye Andrea.');
-        }
-
-        // Pakia video ukurasa ukifunguka
-        loadTrendingVideos();
+        // Pakia video
+        loadVideos();
     </script>
 
 </body>
 </html>
-
