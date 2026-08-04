@@ -147,47 +147,21 @@
             }
         }
 
-        async function processDownload(format) {
+        function processDownload(format) {
             const status = document.getElementById('statusMsg');
             status.style.color = '#38bdf8';
-            status.innerText = 'Inatafuta faili (kama VidMate)... Tafadhali subiri.';
+            status.innerText = 'Inafungua mfumo wa kupakua...';
 
-            try {
-                let res = await fetch(`https://co.wuk.sh/api/json`, {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        url: `https://www.youtube.com/watch?v=${currentVideoId}`,
-                        isAudioOnly: format === 'mp3',
-                        aFormat: 'mp3'
-                    })
-                });
+            let downloadUrl = format === 'mp3'
+                ? `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${currentVideoId}&f=mp3`
+                : `https://loader.to/api/button/?url=https://www.youtube.com/watch?v=${currentVideoId}&f=mp4`;
 
-                let data = await res.json();
+            window.open(downloadUrl, '_blank');
 
-                if (data && data.url) {
-                    status.style.color = '#22c55e';
-                    status.innerText = 'Upakuaji umeanza!';
-
-                    const a = document.createElement('a');
-                    a.href = data.url;
-                    a.download = `media_${currentVideoId}.${format}`;
-                    a.target = '_blank';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-
-                } else {
-                    status.style.color = '#ef4444';
-                    status.innerText = 'Imeshindwa kupata link. Jaribu tena.';
-                }
-            } catch (err) {
-                status.style.color = '#ef4444';
-                status.innerText = 'Tatizo la mtandao. Jaribu tena.';
-            }
+            setTimeout(() => {
+                status.style.color = '#22c55e';
+                status.innerText = 'Dirisha la kupakua limefunguliwa!';
+            }, 1000);
         }
 
         function renderVideoCard(videoId, title, channel, timeAgo) {
