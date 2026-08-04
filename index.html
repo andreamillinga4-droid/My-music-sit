@@ -150,23 +150,43 @@
         async function processDownload(format) {
             const status = document.getElementById('statusMsg');
             status.style.color = '#38bdf8';
-            status.innerText = 'Inaandaa download link... Tafadhali subiri.';
+            status.innerText = 'Inatafuta faili (kama VidMate)... Tafadhali subiri.';
 
             try {
-                let res = await fetch(`/api/download?videoId=${currentVideoId}&format=${format}`);
+                let res = await fetch(`https://co.wuk.sh/api/json`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        url: `https://www.youtube.com/watch?v=${currentVideoId}`,
+                        isAudioOnly: format === 'mp3',
+                        aFormat: 'mp3'
+                    })
+                });
+
                 let data = await res.json();
 
-                if (data.status === 'success' && data.downloadUrl) {
+                if (data && data.url) {
                     status.style.color = '#22c55e';
-                    status.innerText = 'Pakua inaanza...';
-                    window.location.href = data.downloadUrl;
+                    status.innerText = 'Upakuaji umeanza!';
+
+                    const a = document.createElement('a');
+                    a.href = data.url;
+                    a.download = `media_${currentVideoId}.${format}`;
+                    a.target = '_blank';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
                 } else {
                     status.style.color = '#ef4444';
-                    status.innerText = data.message || 'Imeshindwa kupata link. Jaribu tena.';
+                    status.innerText = 'Imeshindwa kupata link. Jaribu tena.';
                 }
             } catch (err) {
                 status.style.color = '#ef4444';
-                status.innerText = 'Kuna tatizo la mtandao, jaribu tena.';
+                status.innerText = 'Tatizo la mtandao. Jaribu tena.';
             }
         }
 
