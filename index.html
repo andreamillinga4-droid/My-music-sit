@@ -1,226 +1,313 @@
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="sw" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Andrea Player</title>
-    <link rel="manifest" href="./manifest.json">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: #0f172a; color: #fff; padding-bottom: 70px; }
-
-        .header { background: #1e293b; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .search-box { background: #0f172a; display: flex; align-items: center; padding: 8px 15px; border-radius: 20px; flex: 1; margin-right: 10px; border: 1px solid #334155; }
-        .search-box i { color: #94a3b8; margin-right: 10px; }
-        .search-box input { border: none; background: transparent; width: 100%; outline: none; color: #fff; font-size: 14px; }
-        .search-btn { background: #38bdf8; border: none; color: #0f172a; padding: 6px 14px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 12px; }
-
-        #videoContainer { padding: 10px; margin-top: 10px; }
-        .video-card { background: #1e293b; border-radius: 12px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
-        .thumbnail-wrapper { position: relative; width: 100%; height: 200px; background: #000; cursor: pointer; }
-        .thumbnail-wrapper img { width: 100%; height: 100%; object-fit: cover; }
-        .play-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(239, 68, 68, 0.85); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-        
-        .video-info { padding: 12px; }
-        .title { font-size: 14px; font-weight: 600; line-height: 1.3; color: #f8fafc; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .meta { font-size: 12px; color: #94a3b8; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .channel-btn { color: #38bdf8; text-decoration: underline; cursor: pointer; font-weight: bold; }
-        
-        .dl-trigger-btn { width: 100%; background: #ef4444; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-
-        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.75); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
-        .modal-content { background: #1e293b; color: #fff; width: 100%; max-width: 500px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease-out; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-        .modal-header { display: flex; gap: 12px; margin-bottom: 15px; align-items: center; }
-        .modal-thumb { width: 100px; height: 60px; border-radius: 8px; object-fit: cover; }
-        .modal-title { font-size: 13px; font-weight: bold; line-height: 1.2; color: #f8fafc; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-        .dl-buttons-container { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
-        .opt-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .opt-mp3 { background: #22c55e; color: #fff; }
-        .opt-mp4 { background: #38bdf8; color: #0f172a; }
-
-        .status-msg { margin-top: 15px; font-size: 13px; text-align: center; font-weight: bold; }
-
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; color: #94a3b8; text-decoration: none; font-size: 10px; font-weight: 500; }
-        .nav-item.active { color: #ef4444; }
-        .nav-item i { font-size: 18px; margin-bottom: 3px; }
-    </style>
-</head>
-<body>
-
-    <div class="header">
-        <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="searchInput" placeholder="Tafuta wimbo au msanii..." onkeypress="handleKeyPress(event)">
-        </div>
-        <button class="search-btn" onclick="executeSearch()">Tafuta</button>
-    </div>
-
-    <div id="videoContainer">
-        <p style="text-align: center; color: #94a3b8; padding: 20px;">Tafuta wimbo au msanii hapo juu...</p>
-    </div>
-
-    <div class="modal-overlay" id="downloadModal" onclick="closeModal(event)">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <div class="modal-header">
-                <img id="mThumb" class="modal-thumb" src="" alt="thumb">
-                <div id="mTitle" class="modal-title">...</div>
-            </div>
-
-            <p style="font-size: 13px; font-weight: bold; color: #94a3b8; text-align: center;">Chagua Format ya Kupakua:</p>
-            
-            <div class="dl-buttons-container">
-                <button class="opt-btn opt-mp3" onclick="startDownload('mp3')">
-                    <i class="fa-solid fa-music"></i> Pakua MP3 (Audio)
-                </button>
-                <button class="opt-btn opt-mp4" onclick="startDownload('mp4')">
-                    <i class="fa-solid fa-video"></i> Pakua MP4 (Video)
-                </button>
-            </div>
-
-            <div id="statusMsg" class="status-msg"></div>
-        </div>
-    </div>
-
-    <div class="bottom-nav">
-        <a href="#" class="nav-item active"><i class="fa-solid fa-house"></i><span>HOME</span></a>
-        <a href="#" class="nav-item"><i class="fa-solid fa-circle-play"></i><span>SHORTS</span></a>
-        <a href="#" class="nav-item" onclick="alert('Hakuna mafaili yaliyopakuliwa.')"><i class="fa-solid fa-folder-arrow-down"></i><span>MY FILES</span></a>
-        <a href="#" class="nav-item" onclick="alert('Andrea Player v1.0')"><i class="fa-regular fa-user"></i><span>ME</span></a>
-    </div>
-
+    <title>Kipakua Video za YouTube (YouTube Video Downloader)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        const container = document.getElementById('videoContainer');
-        let currentVideoId = '';
-
-        function handleKeyPress(event) {
-            if (event.key === 'Enter') executeSearch();
-        }
-
-        async function executeSearch(customQuery) {
-            const query = customQuery || document.getElementById('searchInput').value.trim();
-            if (!query) return;
-
-            if (customQuery) document.getElementById('searchInput').value = customQuery;
-
-            container.innerHTML = `<p style="text-align: center; color: #38bdf8; padding: 20px;">Inatafuta video za "${query}"...</p>`;
-
-            try {
-                let res = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&filter=videos`);
-                let data = await res.json();
-
-                if (data && data.items && data.items.length > 0) {
-                    container.innerHTML = `<p style="color: #22c55e; padding: 5px 10px; font-size: 13px; font-weight: bold;">Matokeo ya: ${query} (${data.items.length} Video)</p>`;
-                    data.items.forEach(item => {
-                        let videoId = item.url ? item.url.split('v=')[1] : (item.videoId || '');
-                        if (videoId) {
-                            renderVideoCard(videoId, item.title, item.uploaderName || 'Unknown', item.uploadedDate || '');
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#FF0000',
+                            darkRed: '#CC0000',
+                            dark: '#0F0F0F',
+                            card: '#1F1F1F',
+                            border: '#333333'
                         }
-                    });
-                } else {
-                    container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Hakuna video zilizopatikana.</p>`;
+                    }
                 }
-            } catch (err) {
-                container.innerHTML = `<p style="text-align: center; color: #ef4444; padding: 20px;">Tatizo la mtandao. Jaribu tena.</p>`;
             }
-        }
-
-        function playVideo(element, videoId) {
-            element.parentElement.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1" style="width:100%; height:100%; border:none;" allow="autoplay" allowfullscreen></iframe>`;
-        }
-
-        function searchChannel(channelName) {
-            executeSearch(channelName);
-        }
-
-        function openDownloadModal(videoId, title) {
-            currentVideoId = videoId;
-            document.getElementById('mTitle').innerText = title;
-            document.getElementById('mThumb').src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-            document.getElementById('statusMsg').innerText = '';
-            document.getElementById('downloadModal').style.display = 'flex';
-        }
-
-        function closeModal(e) {
-            if (e.target.id === 'downloadModal') {
-                document.getElementById('downloadModal').style.display = 'none';
-            }
-        }
-
-        async function startDownload(format) {
-            const status = document.getElementById('statusMsg');
-            status.style.color = '#38bdf8';
-            status.innerText = 'Inatafuta faili, tafadhali subiri...';
-
-            try {
-                let response = await fetch('https://co.wuk.sh/api/json', {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        url: `https://www.youtube.com/watch?v=${currentVideoId}`,
-                        isAudioOnly: format === 'mp3',
-                        aFormat: 'mp3'
-                    })
-                });
-
-                let result = await response.json();
-                let dlLink = result.url || (result.picker && result.picker[0] ? result.picker[0].url : null);
-
-                if (dlLink) {
-                    status.style.color = '#22c55e';
-                    status.innerText = 'Upakuaji umeanza kwenye simu yako!';
-                    
-                    const a = document.createElement('a');
-                    a.href = dlLink;
-                    a.download = `Andrea_${currentVideoId}.${format}`;
-                    a.target = '_blank';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                } else {
-                    status.style.color = '#ef4444';
-                    status.innerText = 'Imeshindwa kupata link ya moja kwa moja. Jaribu tena.';
-                }
-            } catch (err) {
-                status.style.color = '#ef4444';
-                status.innerText = 'Kuna tatizo la mtandao limetokea.';
-            }
-        }
-
-        function renderVideoCard(videoId, title, channel, timeAgo) {
-            let card = document.createElement('div');
-            card.className = 'video-card';
-            
-            let safeTitle = title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            
-            card.innerHTML = `
-                <div class="thumbnail-wrapper">
-                    <img src="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg" alt="${safeTitle}" loading="lazy">
-                    <div class="play-icon" onclick="playVideo(this, '${videoId}')">
-                        <i class="fa-solid fa-play"></i>
-                    </div>
-                </div>
-                <div class="video-info">
-                    <div class="title">${title}</div>
-                    <div class="meta">
-                        <span class="channel-btn" onclick="searchChannel('${channel.replace(/'/g, "\\'")}')">👤 ${channel}</span>
-                        <span>🕒 ${timeAgo}</span>
-                    </div>
-                    <button class="dl-trigger-btn" onclick="openDownloadModal('${videoId}', '${safeTitle}')">
-                        <i class="fa-solid fa-download"></i> DOWNLOAD
-                    </button>
-                </div>
-            `;
-            container.appendChild(card);
         }
     </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-brand-dark text-gray-100 min-h-screen flex flex-col justify-between">
 
+    <!-- Header / Navbar -->
+    <header class="border-b border-brand-border bg-brand-dark/90 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i class="fa-brands fa-youtube text-brand-red text-3xl"></i>
+                <span class="text-xl font-bold tracking-tight text-white">YTDownloader<span class="text-brand-red">.TZ</span></span>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium text-gray-400">
+                <a href="#downloader" class="hover:text-white transition">Kipakua Video</a>
+                <a href="#features" class="hover:text-white transition">Vipengele</a>
+                <a href="#ai-tools" class="hover:text-white transition">Usaidizi wa AI</a>
+                <a href="#faq" class="hover:text-white transition">Maswali</a>
+            </nav>
+            <div>
+                <a href="#downloader" class="bg-brand-red hover:bg-brand-darkRed text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-lg shadow-red-600/20 flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> Pakua Sasa
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-10 space-y-12">
+
+        <!-- Hero Section & Downloader Form -->
+        <section id="downloader" class="text-center space-y-6 pt-4">
+            <div class="space-y-3">
+                <span class="bg-red-500/10 text-brand-red border border-red-500/20 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
+                    Haraka • Bure • Bila Vikwazo
+                </span>
+                <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
+                    Pakua Video na Sauti za YouTube
+                </h1>
+                <p class="text-gray-400 max-w-2xl mx-auto text-sm md:text-base">
+                    Weka link ya video ya YouTube hapa chini ili kupakua kwa ubora wa MP4 au MP3 kwa sekunde chache.
+                </p>
+            </div>
+
+            <!-- Input Box -->
+            <div class="max-w-3xl mx-auto bg-brand-card p-3 md:p-4 rounded-2xl border border-brand-border shadow-2xl space-y-3">
+                <form id="downloadForm" onsubmit="handleProcessLink(event)" class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="youtubeUrl" 
+                            placeholder="Weka Link ya YouTube hapa (mfano: https://www.youtube.com/watch?v=...)" 
+                            required
+                            class="w-full pl-10 pr-10 py-3.5 bg-brand-dark border border-brand-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-red transition text-sm"
+                        >
+                        <button type="button" onclick="clearInput()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <button 
+                        type="submit" 
+                        class="bg-brand-red hover:bg-brand-darkRed text-white font-semibold px-8 py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-md min-w-[140px]"
+                    >
+                        <span>Tafuta</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="flex items-center justify-between text-xs text-gray-500 px-2 pt-1">
+                    <span>Inasaidia: Shorts, Video, Playlists</span>
+                    <button onclick="pasteClipboard()" class="hover:text-brand-red transition flex items-center gap-1">
+                        <i class="fa-regular fa-clipboard"></i> Bandika kutoka Clipboard
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loader Indicator -->
+            <div id="loadingState" class="hidden my-8 space-y-3">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-brand-red border-t-transparent"></div>
+                <p class="text-sm text-gray-400">Tunasoma taarifa za video, tafadhali subiri...</p>
+            </div>
+
+            <!-- Error Notification Box -->
+            <div id="errorBox" class="hidden max-w-2xl mx-auto p-4 bg-red-900/20 border border-red-800 text-red-200 rounded-xl text-sm flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-brand-red text-lg"></i>
+                    <span id="errorMessage">Link hii si sahihi au video haipatikani!</span>
+                </div>
+                <button onclick="hideError()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </section>
+
+        <!-- Video Result & Download Options Section -->
+        <section id="resultSection" class="hidden bg-brand-card border border-brand-border rounded-2xl p-6 shadow-xl space-y-6">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Thumbnail -->
+                <div class="md:w-1/3 flex-shrink-0">
+                    <div class="relative rounded-xl overflow-hidden border border-brand-border group">
+                        <img id="videoThumbnail" src="" alt="Image ya Video" class="w-full h-auto object-cover">
+                        <span id="videoDuration" class="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">--:--</span>
+                    </div>
+                </div>
+
+                <!-- Video Details -->
+                <div class="md:w-2/3 space-y-4 text-left">
+                    <h2 id="videoTitle" class="text-xl font-bold text-white line-clamp-2">Jina la Video</h2>
+                    <p id="videoChannel" class="text-sm text-gray-400 flex items-center gap-2">
+                        <i class="fa-solid fa-user-circle"></i> Jina la Channel
+                    </p>
+
+                    <!-- Download Quality Tabs -->
+                    <div class="border-b border-brand-border flex gap-4 text-sm font-medium">
+                        <button onclick="switchTab('mp4')" id="tabMp4" class="pb-2 border-b-2 border-brand-red text-white">
+                            <i class="fa-solid fa-video text-brand-red mr-1"></i> Video (MP4)
+                        </button>
+                        <button onclick="switchTab('mp3')" id="tabMp3" class="pb-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200">
+                            <i class="fa-solid fa-music text-brand-red mr-1"></i> Sauti pekee (MP3)
+                        </button>
+                    </div>
+
+                    <!-- MP4 Download List -->
+                    <div id="mp4Options" class="space-y-2">
+                        <div class="flex items-center justify-between p-3 bg-brand-dark rounded-xl border border-brand-border">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-green-500/10 text-green-400 text-xs px-2.5 py-1 rounded border border-green-500/20 font-bold">1080p HD</span>
+                                <span class="text-sm text-gray-300">Format: MP4</span>
+                            </div>
+                            <button onclick="downloadFile('1080p', 'mp4')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-download"></i> Pakua
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-brand-dark rounded-xl border border-brand-border">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-blue-500/10 text-blue-400 text-xs px-2.5 py-1 rounded border border-blue-500/20 font-bold">720p HD</span>
+                                <span class="text-sm text-gray-300">Format: MP4</span>
+                            </div>
+                            <button onclick="downloadFile('720p', 'mp4')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-download"></i> Pakua
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MP3 Download List -->
+                    <div id="mp3Options" class="hidden space-y-2">
+                        <div class="flex items-center justify-between p-3 bg-brand-dark rounded-xl border border-brand-border">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-purple-500/10 text-purple-400 text-xs px-2.5 py-1 rounded border border-purple-500/20 font-bold">320 kbps</span>
+                                <span class="text-sm text-gray-300">Sauti Ubora wa Juu (MP3)</span>
+                            </div>
+                            <button onclick="downloadFile('320k', 'mp3')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-download"></i> Pakua MP3
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="grid md:grid-cols-3 gap-6 text-left">
+            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-3">
+                <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-brand-red text-xl">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <h3 class="font-bold text-white text-lg">Kasi ya Ajabu</h3>
+                <p class="text-gray-400 text-sm">Inasoma na kuandaa link zako kwa kasi ya ajabu bila kuchelewa.</p>
+            </div>
+            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-3">
+                <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center text-green-400 text-xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="font-bold text-white text-lg">Salama Kabisa</h3>
+                <p class="text-gray-400 text-sm">Hakuna matangazo yanayokera au mfumo wa kuleta virusi kwenye simu.</p>
+            </div>
+            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-3">
+                <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 text-xl">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h3 class="font-bold text-white text-lg">Inafaa Simu zote</h3>
+                <p class="text-gray-400 text-sm">Muonekano mzuri na mwepesi kwenye simu ya mkononi na kompyuta.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-border bg-brand-dark py-6 text-center text-xs text-gray-500">
+        <p>&copy; 2026 YTDownloader.TZ - Haki zote zimehifadhiwa.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let currentUrl = "";
+
+        function clearInput() {
+            document.getElementById('youtubeUrl').value = '';
+            document.getElementById('resultSection').classList.add('hidden');
+        }
+
+        async function pasteClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) document.getElementById('youtubeUrl').value = text;
+            } catch (err) {
+                alert('Bandika link kwa mkono (Paste).');
+            }
+        }
+
+        function hideError() {
+            document.getElementById('errorBox').classList.add('hidden');
+        }
+
+        function handleProcessLink(event) {
+            event.preventDefault();
+            hideError();
+
+            const urlInput = document.getElementById('youtubeUrl').value.trim();
+            const videoId = extractYouTubeId(urlInput);
+
+            if (!videoId) {
+                showError("Link uliyoingiza si sahihi! Hakikisha ni link ya YouTube.");
+                return;
+            }
+
+            currentUrl = urlInput;
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+
+            setTimeout(() => {
+                document.getElementById('loadingState').classList.add('hidden');
+
+                document.getElementById('videoThumbnail').src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                document.getElementById('videoTitle').textContent = "Video ya YouTube (" + videoId + ")";
+                document.getElementById('videoChannel').innerHTML = `<i class="fa-solid fa-user-circle"></i> YouTube Channel`;
+                document.getElementById('videoDuration').textContent = "HD";
+
+                document.getElementById('resultSection').classList.remove('hidden');
+            }, 1000);
+        }
+
+        function extractYouTubeId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function showError(msg) {
+            document.getElementById('errorMessage').textContent = msg;
+            document.getElementById('errorBox').classList.remove('hidden');
+        }
+
+        function switchTab(type) {
+            const tabMp4 = document.getElementById('tabMp4');
+            const tabMp3 = document.getElementById('tabMp3');
+            const mp4Options = document.getElementById('mp4Options');
+            const mp3Options = document.getElementById('mp3Options');
+
+            if (type === 'mp4') {
+                tabMp4.className = "pb-2 border-b-2 border-brand-red text-white font-medium";
+                tabMp3.className = "pb-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium";
+                mp4Options.classList.remove('hidden');
+                mp3Options.classList.add('hidden');
+            } else {
+                tabMp3.className = "pb-2 border-b-2 border-brand-red text-white font-medium";
+                tabMp4.className = "pb-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium";
+                mp3Options.classList.remove('hidden');
+                mp4Options.classList.add('hidden');
+            }
+        }
+
+        function downloadFile(quality, format) {
+            if (!currentUrl) return;
+            // Elekeza kwenye mfumo wa kudownload moja kwa moja
+            const downloadLink = "https://y2mate.is/analyze?url=" + encodeURIComponent(currentUrl);
+            window.open(downloadLink, '_blank');
+        }
+    </script>
 </body>
 </html>
