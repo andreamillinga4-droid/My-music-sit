@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kipakua Video za YouTube (YouTube Video Downloader)</title>
+    <title>YT Downloader - Pakua Video Moja kwa Moja</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -26,222 +26,130 @@
     </script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts (Inter) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
 </head>
-<body class="bg-brand-dark text-gray-100 min-h-screen flex flex-col justify-between">
+<body class="bg-brand-dark text-gray-100 min-h-screen flex flex-col justify-between font-sans">
 
     <!-- Header / Navbar -->
-    <header class="border-b border-brand-border bg-brand-dark/90 sticky top-0 z-50 backdrop-blur-md">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
+    <header class="border-b border-brand-border bg-brand-dark sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
                 <i class="fa-brands fa-youtube text-brand-red text-3xl"></i>
-                <span class="text-xl font-bold tracking-tight text-white">YTDownloader<span class="text-brand-red">.TZ</span></span>
+                <span class="text-xl font-bold text-white">YTDownloader<span class="text-brand-red">.TZ</span></span>
             </div>
-            <nav class="hidden md:flex space-x-6 text-sm font-medium text-gray-400">
-                <a href="#downloader" class="hover:text-white transition">Kipakua Video</a>
-                <a href="#features" class="hover:text-white transition">Vipengele</a>
-                <a href="#ai-tools" class="hover:text-white transition">Usaidizi wa AI</a>
-                <a href="#faq" class="hover:text-white transition">Maswali</a>
-            </nav>
-            <div>
-                <a href="#downloader" class="bg-brand-red hover:bg-brand-darkRed text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-lg shadow-red-600/20 flex items-center gap-2">
-                    <i class="fa-solid fa-download"></i> Pakua Sasa
-                </a>
-            </div>
+            <span class="text-xs bg-green-500/10 text-green-400 border border-green-500/20 px-3 py-1 rounded-full font-semibold">
+                Direct Downloader
+            </span>
         </div>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-10 space-y-12">
+    <!-- Main Content -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-10 space-y-8 text-center">
 
-        <!-- Hero Section & Downloader Form -->
-        <section id="downloader" class="text-center space-y-6 pt-4">
-            <div class="space-y-3">
-                <span class="bg-red-500/10 text-brand-red border border-red-500/20 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
-                    Haraka • Bure • Bila Vikwazo
-                </span>
-                <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
-                    Pakua Video na Sauti za YouTube
-                </h1>
-                <p class="text-gray-400 max-w-2xl mx-auto text-sm md:text-base">
-                    Weka link ya video ya YouTube hapa chini ili kupakua kwa ubora wa MP4 au MP3 kwa sekunde chache.
-                </p>
-            </div>
+        <div class="space-y-3">
+            <h1 class="text-3xl md:text-5xl font-extrabold text-white">
+                Pakua Video na Sauti za YouTube
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base max-w-xl mx-auto">
+                Weka link ya video hapa chini ili kupakua video (MP4) au Sauti (MP3) moja kwa moja kwenye simu/kompyuta yako.
+            </p>
+        </div>
 
-            <!-- Input Box -->
-            <div class="max-w-3xl mx-auto bg-brand-card p-3 md:p-4 rounded-2xl border border-brand-border shadow-2xl space-y-3">
-                <form id="downloadForm" onsubmit="handleProcessLink(event)" class="flex flex-col md:flex-row gap-3">
-                    <div class="relative flex-grow">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
-                            <i class="fa-solid fa-link"></i>
-                        </div>
-                        <input 
-                            type="text" 
-                            id="youtubeUrl" 
-                            placeholder="Weka Link ya YouTube hapa (mfano: https://www.youtube.com/watch?v=...)" 
-                            required
-                            class="w-full pl-10 pr-10 py-3.5 bg-brand-dark border border-brand-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-red transition text-sm"
-                        >
-                        <button type="button" onclick="clearInput()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+        <!-- Input Box Form -->
+        <div class="max-w-2xl mx-auto bg-brand-card p-4 rounded-2xl border border-brand-border shadow-2xl space-y-4">
+            <form onsubmit="handleProcessLink(event)" class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                        <i class="fa-solid fa-link"></i>
                     </div>
-                    <button 
-                        type="submit" 
-                        class="bg-brand-red hover:bg-brand-darkRed text-white font-semibold px-8 py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-md min-w-[140px]"
+                    <input 
+                        type="text" 
+                        id="youtubeUrl" 
+                        placeholder="Weka link ya YouTube hapa..." 
+                        required
+                        class="w-full pl-10 pr-4 py-3 bg-brand-dark border border-brand-border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-brand-red transition text-sm"
                     >
-                        <span>Tafuta</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </form>
-
-                <div class="flex items-center justify-between text-xs text-gray-500 px-2 pt-1">
-                    <span>Inasaidia: Shorts, Video, Playlists</span>
-                    <button onclick="pasteClipboard()" class="hover:text-brand-red transition flex items-center gap-1">
-                        <i class="fa-regular fa-clipboard"></i> Bandika kutoka Clipboard
-                    </button>
                 </div>
+                <button 
+                    type="submit" 
+                    id="searchBtn"
+                    class="bg-brand-red hover:bg-brand-darkRed text-white font-semibold px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-md"
+                >
+                    <span>Tafuta</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Loader State -->
+        <div id="loadingState" class="hidden my-8 space-y-3">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-brand-red border-t-transparent"></div>
+            <p class="text-sm text-gray-400" id="loadingText">Inatafuta video na kuandaa link ya kudownload...</p>
+        </div>
+
+        <!-- Error Notification -->
+        <div id="errorBox" class="hidden max-w-xl mx-auto p-4 bg-red-900/20 border border-red-800 text-red-200 rounded-xl text-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-brand-red text-lg"></i>
+                <span id="errorMessage">Imeshindwa kusoma link hiyo. Hakikisha ni link sahihi!</span>
             </div>
+            <button onclick="hideError()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
 
-            <!-- Loader Indicator -->
-            <div id="loadingState" class="hidden my-8 space-y-3">
-                <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-brand-red border-t-transparent"></div>
-                <p class="text-sm text-gray-400">Tunasoma taarifa za video, tafadhali subiri...</p>
-            </div>
-
-            <!-- Error Notification Box -->
-            <div id="errorBox" class="hidden max-w-2xl mx-auto p-4 bg-red-900/20 border border-red-800 text-red-200 rounded-xl text-sm flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-triangle-exclamation text-brand-red text-lg"></i>
-                    <span id="errorMessage">Link hii si sahihi au video haipatikani!</span>
-                </div>
-                <button onclick="hideError()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-        </section>
-
-        <!-- Video Result & Download Options Section -->
-        <section id="resultSection" class="hidden bg-brand-card border border-brand-border rounded-2xl p-6 shadow-xl space-y-6">
-            <div class="flex flex-col md:flex-row gap-6">
-                <!-- Thumbnail -->
-                <div class="md:w-1/3 flex-shrink-0">
-                    <div class="relative rounded-xl overflow-hidden border border-brand-border group">
-                        <img id="videoThumbnail" src="" alt="Image ya Video" class="w-full h-auto object-cover">
-                        <span id="videoDuration" class="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">--:--</span>
-                    </div>
-                </div>
-
-                <!-- Video Details -->
-                <div class="md:w-2/3 space-y-4 text-left">
-                    <h2 id="videoTitle" class="text-xl font-bold text-white line-clamp-2">Jina la Video</h2>
-                    <p id="videoChannel" class="text-sm text-gray-400 flex items-center gap-2">
-                        <i class="fa-solid fa-user-circle"></i> Jina la Channel
+        <!-- Video Download Options Card -->
+        <div id="resultSection" class="hidden max-w-2xl mx-auto bg-brand-card border border-brand-border rounded-2xl p-6 text-left space-y-6">
+            <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+                <img id="videoThumbnail" src="" class="w-full sm:w-48 rounded-xl object-cover border border-brand-border" alt="Thumbnail">
+                <div class="space-y-2 w-full">
+                    <h2 id="videoTitle" class="text-lg font-bold text-white line-clamp-2">Jina la Video</h2>
+                    <p class="text-xs text-gray-400 flex items-center gap-1">
+                        <i class="fa-solid fa-check-circle text-green-400"></i> Tayari kwa Upakuzi (Direct Download)
                     </p>
-
-                    <!-- Download Quality Tabs -->
-                    <div class="border-b border-brand-border flex gap-4 text-sm font-medium">
-                        <button onclick="switchTab('mp4')" id="tabMp4" class="pb-2 border-b-2 border-brand-red text-white">
-                            <i class="fa-solid fa-video text-brand-red mr-1"></i> Video (MP4)
-                        </button>
-                        <button onclick="switchTab('mp3')" id="tabMp3" class="pb-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200">
-                            <i class="fa-solid fa-music text-brand-red mr-1"></i> Sauti pekee (MP3)
-                        </button>
-                    </div>
-
-                    <!-- MP4 Download List -->
-                    <div id="mp4Options" class="space-y-2">
-                        <div class="flex items-center justify-between p-3 bg-brand-dark rounded-xl border border-brand-border">
-                            <div class="flex items-center gap-3">
-                                <span class="bg-green-500/10 text-green-400 text-xs px-2.5 py-1 rounded border border-green-500/20 font-bold">1080p HD</span>
-                                <span class="text-sm text-gray-300">Format: MP4</span>
-                            </div>
-                            <button onclick="downloadFile('1080p', 'mp4')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1">
-                                <i class="fa-solid fa-download"></i> Pakua
-                            </button>
-                        </div>
-                        <div class="flex items-center justify-between p-3 bg-brand-dark rounded-xl border border-brand-border">
-                            <div class="flex items-center gap-3">
-                                <span class="bg-blue-500/10 text-blue-400 text-xs px-2.5 py-1 rounded border border-blue-500/20 font-bold">720p HD</span>
-                                <span class="text-sm text-gray-300">Format: MP4</span>
-                            </div>
-                            <button onclick="downloadFile('720p', 'mp4')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1">
-                                <i class="fa-solid fa-download"></i> Pakua
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- MP3 Download List -->
-                    <div id="mp3Options" class="hidden space-y-2">
-                        <div class="flex items-center justify-between p-3 bg-brand-dark rounded-xl border border-brand-border">
-                            <div class="flex items-center gap-3">
-                                <span class="bg-purple-500/10 text-purple-400 text-xs px-2.5 py-1 rounded border border-purple-500/20 font-bold">320 kbps</span>
-                                <span class="text-sm text-gray-300">Sauti Ubora wa Juu (MP3)</span>
-                            </div>
-                            <button onclick="downloadFile('320k', 'mp3')" class="bg-brand-red hover:bg-brand-darkRed text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1">
-                                <i class="fa-solid fa-download"></i> Pakua MP3
-                            </button>
-                        </div>
-                    </div>
-
                 </div>
             </div>
-        </section>
 
-        <!-- Features Section -->
-        <section id="features" class="grid md:grid-cols-3 gap-6 text-left">
-            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-3">
-                <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-brand-red text-xl">
-                    <i class="fa-solid fa-bolt"></i>
+            <div class="border-t border-brand-border pt-4 space-y-3">
+                <h3 class="text-sm font-semibold text-gray-300">Chagua Aina ya Faili Unalotaka Kudownload:</h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- MP4 Download Button -->
+                    <button onclick="startDirectDownload('video')" id="btnMp4" class="w-full bg-brand-red hover:bg-brand-darkRed text-white p-3 rounded-xl transition font-medium text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-video"></i>
+                        <span>Pakua Video (MP4)</span>
+                    </button>
+
+                    <!-- MP3 Download Button -->
+                    <button onclick="startDirectDownload('audio')" id="btnMp3" class="w-full bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-xl transition font-medium text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-music"></i>
+                        <span>Pakua Sauti pekee (MP3)</span>
+                    </button>
                 </div>
-                <h3 class="font-bold text-white text-lg">Kasi ya Ajabu</h3>
-                <p class="text-gray-400 text-sm">Inasoma na kuandaa link zako kwa kasi ya ajabu bila kuchelewa.</p>
             </div>
-            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-3">
-                <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center text-green-400 text-xl">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <h3 class="font-bold text-white text-lg">Salama Kabisa</h3>
-                <p class="text-gray-400 text-sm">Hakuna matangazo yanayokera au mfumo wa kuleta virusi kwenye simu.</p>
-            </div>
-            <div class="bg-brand-card p-6 rounded-2xl border border-brand-border space-y-3">
-                <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 text-xl">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                </div>
-                <h3 class="font-bold text-white text-lg">Inafaa Simu zote</h3>
-                <p class="text-gray-400 text-sm">Muonekano mzuri na mwepesi kwenye simu ya mkononi na kompyuta.</p>
-            </div>
-        </section>
+        </div>
 
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-brand-border bg-brand-dark py-6 text-center text-xs text-gray-500">
-        <p>&copy; 2026 YTDownloader.TZ - Haki zote zimehifadhiwa.</p>
+    <footer class="border-t border-brand-border bg-brand-dark py-4 text-center text-xs text-gray-500">
+        <p>&copy; 2026 YTDownloader.TZ - Direct Media Downloader</p>
     </footer>
 
     <!-- JavaScript Logic -->
     <script>
         let currentUrl = "";
 
-        function clearInput() {
-            document.getElementById('youtubeUrl').value = '';
-            document.getElementById('resultSection').classList.add('hidden');
-        }
-
-        async function pasteClipboard() {
-            try {
-                const text = await navigator.clipboard.readText();
-                if (text) document.getElementById('youtubeUrl').value = text;
-            } catch (err) {
-                alert('Bandika link kwa mkono (Paste).');
-            }
-        }
-
         function hideError() {
             document.getElementById('errorBox').classList.add('hidden');
+        }
+
+        function showError(msg) {
+            document.getElementById('errorMessage').textContent = msg;
+            document.getElementById('errorBox').classList.remove('hidden');
+        }
+
+        function extractYouTubeId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
         }
 
         function handleProcessLink(event) {
@@ -252,7 +160,7 @@
             const videoId = extractYouTubeId(urlInput);
 
             if (!videoId) {
-                showError("Link uliyoingiza si sahihi! Hakikisha ni link ya YouTube.");
+                showError("Link uliyoingiza si sahihi! Hakikisha ni link kamili ya YouTube.");
                 return;
             }
 
@@ -260,53 +168,65 @@
             document.getElementById('loadingState').classList.remove('hidden');
             document.getElementById('resultSection').classList.add('hidden');
 
+            // Onyesha Thumbnail na Title mara moja
+            document.getElementById('videoThumbnail').src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+            document.getElementById('videoTitle').textContent = "Video ya YouTube (" + videoId + ")";
+
             setTimeout(() => {
                 document.getElementById('loadingState').classList.add('hidden');
-
-                document.getElementById('videoThumbnail').src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-                document.getElementById('videoTitle').textContent = "Video ya YouTube (" + videoId + ")";
-                document.getElementById('videoChannel').innerHTML = `<i class="fa-solid fa-user-circle"></i> YouTube Channel`;
-                document.getElementById('videoDuration').textContent = "HD";
-
                 document.getElementById('resultSection').classList.remove('hidden');
-            }, 1000);
+            }, 800);
         }
 
-        function extractYouTubeId(url) {
-            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-            const match = url.match(regExp);
-            return (match && match[2].length === 11) ? match[2] : null;
-        }
+        // Function inayoomba Direct Link kutoka kwenye API na Kuanzisha Download
+        async function startDirectDownload(formatType) {
+            hideError();
+            const btn = formatType === 'video' ? document.getElementById('btnMp4') : document.getElementById('btnMp3');
+            const originalText = btn.innerHTML;
 
-        function showError(msg) {
-            document.getElementById('errorMessage').textContent = msg;
-            document.getElementById('errorBox').classList.remove('hidden');
-        }
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin"></i> Inaandaa File...`;
+            btn.disabled = true;
 
-        function switchTab(type) {
-            const tabMp4 = document.getElementById('tabMp4');
-            const tabMp3 = document.getElementById('tabMp3');
-            const mp4Options = document.getElementById('mp4Options');
-            const mp3Options = document.getElementById('mp3Options');
+            try {
+                // Tunatumia Public Free Download API ya Cobalt
+                const response = await fetch("https://api.cobalt.tools/api/json", {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        url: currentUrl,
+                        isAudioOnly: formatType === 'audio' ? true : false,
+                        aFormat: "mp3",
+                        vQuality: "720"
+                    })
+                });
 
-            if (type === 'mp4') {
-                tabMp4.className = "pb-2 border-b-2 border-brand-red text-white font-medium";
-                tabMp3.className = "pb-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium";
-                mp4Options.classList.remove('hidden');
-                mp3Options.classList.add('hidden');
-            } else {
-                tabMp3.className = "pb-2 border-b-2 border-brand-red text-white font-medium";
-                tabMp4.className = "pb-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200 font-medium";
-                mp3Options.classList.remove('hidden');
-                mp4Options.classList.add('hidden');
+                const data = await response.json();
+
+                if (data && data.url) {
+                    // Kuanzisha download moja kwa moja kwenye browser bila kutoka kwenye website
+                    const downloadAnchor = document.createElement('a');
+                    downloadAnchor.href = data.url;
+                    downloadAnchor.setAttribute('download', '');
+                    document.body.appendChild(downloadAnchor);
+                    downloadAnchor.click();
+                    document.body.removeChild(downloadAnchor);
+
+                    btn.innerHTML = `<i class="fa-solid fa-check"></i> Imefanikiwa!`;
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }, 3000);
+                } else {
+                    throw new Error("Imeshindwa kupata link ya kudownload.");
+                }
+            } catch (err) {
+                showError("API haijaweza kupakua video hii kwa sasa. Jaribu tena baadae au jaribu link nyingine.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
             }
-        }
-
-        function downloadFile(quality, format) {
-            if (!currentUrl) return;
-            // Elekeza kwenye mfumo wa kudownload moja kwa moja
-            const downloadLink = "https://y2mate.is/analyze?url=" + encodeURIComponent(currentUrl);
-            window.open(downloadLink, '_blank');
         }
     </script>
 </body>
